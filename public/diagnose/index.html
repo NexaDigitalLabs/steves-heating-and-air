@@ -47,7 +47,7 @@
 
     /* Section cards */
     .sec { background: var(--mid); border: 1px solid rgba(255,255,255,.07); border-radius: var(--r-lg); padding: 20px; margin-bottom: 14px; position: relative; }
-    .label-sec { margin-top: 18px; border: 1.5px solid rgba(212,168,67,.55); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
+    .label-sec { margin-bottom: 20px; border: 1.5px solid rgba(212,168,67,.55); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
     .label-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .label-head .sec-title { font-size: 1.3rem; color: var(--gold); }
     .issue-tx { width: 100%; min-height: 96px; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; line-height: 1.5; resize: vertical; -webkit-appearance: none; appearance: none; }
@@ -232,7 +232,7 @@
   <main class="wrap">
     <div class="ph" id="pageHead">
       <h1>Show Steve <em>the problem.</em></h1>
-      <p>Tell Steve what's happening, snap the unit's label, and add a photo or video if you can. He looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
+      <p>Snap the unit's label, tell Steve what's happening, and add a photo or video if you can. He looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
     </div>
 
     <div class="error-banner" id="errorBanner"></div>
@@ -240,24 +240,8 @@
     <!-- ─── FORM ─── -->
     <form id="diagnoseForm" novalidate>
 
-      <!-- 1. What's going on + unit label -->
+      <!-- 1. Unit label + what's going on -->
       <section class="sec" id="sec-issue">
-        <div class="sec-head">
-          <div class="sec-num">1</div>
-          <div class="sec-title">What's going on?</div>
-        </div>
-        <div class="chips" id="chips">
-          <button type="button" class="chip">Not cooling</button>
-          <button type="button" class="chip">Not heating</button>
-          <button type="button" class="chip">Won't turn on</button>
-          <button type="button" class="chip">Strange noise</button>
-          <button type="button" class="chip">Leaking water</button>
-          <button type="button" class="chip">Frozen / ice</button>
-          <button type="button" class="chip">Bad smell</button>
-        </div>
-        <textarea class="issue-tx" id="customerDesc" name="customerDesc" placeholder="Tap one above or type it out, e.g. AC runs but the house won't cool down, started this morning" maxlength="800"></textarea>
-        <p class="sec-error" id="issueError">Tell Steve what's going on, or add a photo or video.</p>
-
         <div class="label-sec" id="sec-label">
         <div class="label-head">
           <div class="sec-title">Snap the unit's label</div>
@@ -315,6 +299,23 @@
 
         <p class="skip-note" id="labelSkipNote">Can't find it or can't reach it safely? No problem, skip this step. Please don't open up the unit or remove any panels to get to it.</p>
         </div>
+
+        <div class="sec-head">
+          <div class="sec-num">1</div>
+          <div class="sec-title">What's going on?</div>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Not cooling</button>
+          <button type="button" class="chip">Not heating</button>
+          <button type="button" class="chip">Won't turn on</button>
+          <button type="button" class="chip">Strange noise</button>
+          <button type="button" class="chip">Leaking water</button>
+          <button type="button" class="chip">Frozen / ice</button>
+          <button type="button" class="chip">Bad smell</button>
+        </div>
+        <textarea class="issue-tx" id="customerDesc" name="customerDesc" placeholder="Tap one above or type it out, e.g. AC runs but the house won't cool down, started this morning" maxlength="800"></textarea>
+        <p class="sec-error" id="issueError">Tell Steve what's going on, or add a photo or video.</p>
+
       </section>
 
       <!-- 2. The problem -->
@@ -350,7 +351,7 @@
       <section class="sec" id="sec-contact">
         <div class="sec-head">
           <div class="sec-num">3</div>
-          <div class="sec-title">Where should Steve call?</div>
+          <div class="sec-title">Who should Steve contact?</div>
         </div>
 
         <div class="row2">
