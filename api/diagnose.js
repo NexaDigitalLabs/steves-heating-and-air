@@ -277,7 +277,8 @@ export default async function handler(req, res) {
 
   if (mediaType === 'photos') {
     const list = Array.isArray(photoDataUrls) ? photoDataUrls : [];
-    if (list.length > 3 || (list.length === 0 && !labelImage)) {
+    // A description alone is enough to count as a lead
+    if (list.length > 3 || (list.length === 0 && !labelImage && !String(description || '').trim())) {
       return res.status(400).json({ error: 'Provide 1-3 photos' });
     }
     for (const dataUrl of list) {
@@ -307,7 +308,7 @@ export default async function handler(req, res) {
       if (parsedFrame.base64.length > 2_000_000) return res.status(413).json({ error: 'Frame too large' });
       aiImages.push(parsedFrame);
     }
-    if (aiImages.length === 0) return res.status(400).json({ error: 'Missing video frames' });
+    // Stills are best-effort (some phones won't give them up); the video itself is what matters
     videoStoragePath = videoPath;
     // Keep the stills too, so Steve sees something even if the video never lands
     for (let i = 0; i < aiImages.length; i++) {
@@ -320,9 +321,24 @@ export default async function handler(req, res) {
     }
   }
 
-  // Call Claude vision with all images
+  // Call Claude vision with all images (skipped when there's nothing to look at)
   let ai = null;
-  try {
+  if (!labelImage && aiImages.length === 0) {
+    ai = {
+      status: 'ready',
+      customer_message: mediaType === 'video'
+        ? "Got your video and info. Steve will personally review it and reach out within 1-2 hours."
+        : "Got your info. Steve will personally reach out within 1-2 hours.",
+      unit_identification: null,
+      possibilities: [],
+      steve_summary: mediaType === 'video'
+        ? 'Video only (no still frames could be captured on the customer’s phone, so there was no automatic review). Watch the video for details.'
+        : 'Description only, no photos. See the customer’s description above.',
+      estimated_priority: 'standard',
+      safety_flags: []
+    };
+  }
+  if (!ai) try {
     const toBlock = img => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } });
     const imageBlocks = [];
     if (labelImage) {

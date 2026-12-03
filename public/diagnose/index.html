@@ -47,11 +47,20 @@
 
     /* Section cards */
     .sec { background: var(--mid); border: 1px solid rgba(255,255,255,.07); border-radius: var(--r-lg); padding: 20px; margin-bottom: 14px; position: relative; }
-    .sec.label-sec { border: 1.5px solid rgba(212,168,67,.55); background: linear-gradient(180deg, rgba(212,168,67,.08), var(--mid) 55%); }
+    .label-sec { margin-top: 18px; border: 1.5px solid rgba(212,168,67,.55); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
+    .label-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .label-head .sec-title { font-size: 1.3rem; color: var(--gold); }
+    .issue-tx { width: 100%; min-height: 96px; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; line-height: 1.5; resize: vertical; -webkit-appearance: none; appearance: none; }
+    .issue-tx:focus { outline: none; border-color: var(--blueAcc); }
+    .sec.has-error .issue-tx { border-color: var(--red2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { background: var(--dark); border: 1px solid rgba(66,133,244,.4); color: var(--white); padding: 7px 12px; border-radius: 18px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .chip.on { background: rgba(66,133,244,.2); border-color: var(--blueAcc); }
+    .sec-title .opt-t { font-family: 'Inter', sans-serif; font-size: .8rem; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
     .sec.has-error { border-color: var(--red2); }
     .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
     .sec-num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--blueAcc); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; }
-    .label-sec .sec-num { background: var(--gold); color: var(--navy); }
+
     .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .03em; line-height: 1; }
     .sec-badge { margin-left: auto; background: var(--gold); color: var(--navy); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 12px; white-space: nowrap; }
     .sec-sub { color: rgba(255,255,255,.8); font-size: .93rem; line-height: 1.5; margin-bottom: 14px; }
@@ -223,7 +232,7 @@
   <main class="wrap">
     <div class="ph" id="pageHead">
       <h1>Show Steve <em>the problem.</em></h1>
-      <p>Two quick photos (or a short video) and your number. Steve looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
+      <p>Tell Steve what's happening, snap the unit's label, and add a photo or video if you can. He looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
     </div>
 
     <div class="error-banner" id="errorBanner"></div>
@@ -231,10 +240,26 @@
     <!-- ─── FORM ─── -->
     <form id="diagnoseForm" novalidate>
 
-      <!-- 1. Unit label -->
-      <section class="sec label-sec" id="sec-label">
+      <!-- 1. What's going on + unit label -->
+      <section class="sec" id="sec-issue">
         <div class="sec-head">
           <div class="sec-num">1</div>
+          <div class="sec-title">What's going on?</div>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Not cooling</button>
+          <button type="button" class="chip">Not heating</button>
+          <button type="button" class="chip">Won't turn on</button>
+          <button type="button" class="chip">Strange noise</button>
+          <button type="button" class="chip">Leaking water</button>
+          <button type="button" class="chip">Frozen / ice</button>
+          <button type="button" class="chip">Bad smell</button>
+        </div>
+        <textarea class="issue-tx" id="customerDesc" name="customerDesc" placeholder="Tap one above or type it out, e.g. AC runs but the house won't cool down, started this morning" maxlength="800"></textarea>
+        <p class="sec-error" id="issueError">Tell Steve what's going on, or add a photo or video.</p>
+
+        <div class="label-sec" id="sec-label">
+        <div class="label-head">
           <div class="sec-title">Snap the unit's label</div>
           <div class="sec-badge">Steve's #1 ask</div>
         </div>
@@ -289,15 +314,16 @@
         </div>
 
         <p class="skip-note" id="labelSkipNote">Can't find it or can't reach it safely? No problem, skip this step. Please don't open up the unit or remove any panels to get to it.</p>
+        </div>
       </section>
 
       <!-- 2. The problem -->
       <section class="sec" id="sec-media">
         <div class="sec-head">
           <div class="sec-num">2</div>
-          <div class="sec-title">Show what's wrong</div>
+          <div class="sec-title">Show Steve the problem</div>
         </div>
-        <p class="sec-sub">Point at whatever's leaking, frozen, flashing, not turning on, or making noise.</p>
+        <p class="sec-sub"><b>Optional, but it helps.</b> Point at whatever's leaking, frozen, flashing, not turning on, or making noise.</p>
 
         <label class="big big-media" for="mediaInput" id="mediaBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5l4 4v-11l-4 4z"/></svg>
@@ -317,7 +343,7 @@
         </div>
 
         <p class="media-tip" id="mediaTip">Recording a strange noise? Hold the phone close for a few seconds. Video is great for that.</p>
-        <p class="sec-error" id="mediaError">Please add at least one photo or video so Steve can see what's going on.</p>
+        <p class="sec-error" id="mediaError"></p>
       </section>
 
       <!-- 3. Contact -->
@@ -341,11 +367,7 @@
         </div>
 
         <details class="more">
-          <summary>+ Add details (optional)</summary>
-          <div class="field">
-            <label for="customerDesc">What's it doing?</label>
-            <textarea id="customerDesc" name="customerDesc" placeholder="e.g. AC runs but house won't cool, started this morning" maxlength="800"></textarea>
-          </div>
+          <summary>+ Add email (optional)</summary>
           <div class="field">
             <label for="customerEmail">Email <span class="opt">(optional)</span></label>
             <input type="email" id="customerEmail" name="customerEmail" placeholder="you@example.com" autocomplete="email" maxlength="120"/>
@@ -483,6 +505,30 @@
       });
     }
 
+    // ── Quick-pick chips for "What's going on?" ─────────────────────────
+    document.querySelectorAll('#chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const ta = $('customerDesc');
+        const word = chip.textContent.trim();
+        const parts = ta.value.split(/\s*,\s*/).filter(Boolean);
+        const i = parts.findIndex(p => p.toLowerCase() === word.toLowerCase());
+        if (i >= 0) { parts.splice(i, 1); chip.classList.remove('on'); }
+        else { parts.unshift(word); chip.classList.add('on'); }
+        ta.value = parts.join(', ');
+        $('sec-issue').classList.remove('has-error');
+      });
+    });
+    $('customerDesc').addEventListener('input', () => $('sec-issue').classList.remove('has-error'));
+
+    // Media problems are shown right under the media button, not at the top
+    function mediaMsg(msg) {
+      const el = $('mediaError');
+      el.textContent = msg;
+      $('sec-media').classList.add('has-error');
+      $('sec-media').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearMediaMsg() { $('sec-media').classList.remove('has-error'); }
+
     // ── "Where is it?" tabs ──────────────────────────────────────────────
     document.querySelectorAll('.where-tab').forEach(tab => {
       tab.addEventListener('click', () => {
@@ -521,17 +567,17 @@
 
     // ── Problem photos ───────────────────────────────────────────────────
     async function addPhoto(file) {
-      if (mode === 'video') { showError("You've already added a video. Remove it first if you'd rather send photos."); return; }
-      if (photos.length >= MAX_PHOTOS) { showError(`Up to ${MAX_PHOTOS} photos. Remove one to add another.`); return; }
+      if (mode === 'video') { mediaMsg("You've already added a video. Remove it first if you'd rather send photos."); return; }
+      if (photos.length >= MAX_PHOTOS) { mediaMsg(`Up to ${MAX_PHOTOS} photos. Remove one to add another.`); return; }
       try {
         const dataUrl = await resizeImage(file, PHOTO_RESIZE_MAX);
         photos.push({ dataUrl });
         mode = 'photos';
         renderPhotos();
-        $('sec-media').classList.remove('has-error');
+        clearMediaMsg();
         hideError();
       } catch {
-        showError("Couldn't read that image. Try another.");
+        mediaMsg("Couldn't read that image. Try another.");
       }
     }
     function removePhoto(i) {
@@ -566,55 +612,83 @@
     }
 
     // ── Video ────────────────────────────────────────────────────────────
-    function seekTo(v, t) {
-      return new Promise(resolve => {
-        const done = () => { v.removeEventListener('seeked', done); resolve(); };
-        v.addEventListener('seeked', done);
-        v.currentTime = t;
+    // iPhones don't decode a video's picture until it has been played, so the
+    // video is accepted (and starts uploading) straight away, and the three
+    // still frames are grabbed afterwards on a best-effort basis.
+    let framesReady = Promise.resolve();
+
+    function waitEvent(el, ev, ms) {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error(ev + ' timeout')), ms);
+        el.addEventListener(ev, () => { clearTimeout(t); resolve(); }, { once: true });
       });
     }
+
+    async function captureFrames(url, knownDuration) {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+      document.body.appendChild(v);
+      v.src = url;
+      const out = [];
+      try {
+        if (v.readyState < 1) await waitEvent(v, 'loadedmetadata', 8000);
+        try { await v.play(); v.pause(); } catch {}   // wakes the decoder on iOS
+        const d = knownDuration || (isFinite(v.duration) ? v.duration : 0);
+        const times = d > 2 ? [0.1, d * 0.5, Math.max(0.1, d - 0.5)] : [0.1];
+        for (const t of times) {
+          try { const seeked = waitEvent(v, 'seeked', 4000); v.currentTime = t; await seeked; }
+          catch { continue; }
+          if (!v.videoWidth) continue;
+          const dataUrl = canvasDataUrl(v, v.videoWidth, v.videoHeight, FRAME_RESIZE_MAX);
+          if (dataUrl.length > 2000) out.push(dataUrl);   // skip empty canvases
+        }
+      } catch (err) {
+        console.warn('Frame capture failed', err);
+      } finally {
+        v.removeAttribute('src'); v.load(); v.remove();
+      }
+      return out;
+    }
+
     async function handleVideo(file) {
-      if (mode === 'photos' && photos.length > 0) { showError("You've already added photos. Remove them first if you'd rather send a video."); return; }
+      if (mode === 'photos' && photos.length > 0) { mediaMsg("You've already added photos. Remove them first if you'd rather send a video."); return; }
       const sizeMB = file.size / 1024 / 1024;
       if (sizeMB > MAX_VIDEO_MB) {
-        showError(`That video is ${sizeMB.toFixed(0)} MB, which is too big to send. Try a shorter clip, or record in regular (not 4K) quality.`);
+        mediaMsg(`That video is ${sizeMB.toFixed(0)} MB, which is too big to send. Try a shorter clip, or record in regular (not 4K) quality.`);
         return;
       }
       const url = URL.createObjectURL(file);
-      const v = document.createElement('video');
-      v.preload = 'auto'; v.muted = true; v.playsInline = true; v.src = url;
+
+      // Length check from metadata only (iOS provides this without playing)
+      let d = 0;
       try {
-        await new Promise((resolve, reject) => {
-          v.onloadeddata = resolve;
-          v.onerror = () => reject(new Error('Video load failed'));
-          setTimeout(() => reject(new Error('Video load timeout')), 10000);
-        });
-        if (v.duration && isFinite(v.duration) && v.duration > MAX_VIDEO_SECONDS + 0.5) {
-          showError(`Could you keep it under ${MAX_VIDEO_SECONDS} seconds? Same shot, just shorter.`);
-          URL.revokeObjectURL(url);
-          return;
-        }
-        // Grab 3 still frames (start, middle, end) so the review sees the whole clip
-        const d = (v.duration && isFinite(v.duration)) ? v.duration : 0;
-        const times = d > 2 ? [0.1, d * 0.5, Math.max(0.1, d - 0.5)] : [0.1];
-        videoFrames = [];
-        for (const t of times) {
-          await seekTo(v, t);
-          videoFrames.push(canvasDataUrl(v, v.videoWidth, v.videoHeight, FRAME_RESIZE_MAX));
-        }
-        videoFile = file;
-        mode = 'video';
-        videoPreviewEl.src = url;
-        $('videoPreviewMeta').textContent = `${d ? Math.round(d) + ' sec · ' : ''}${sizeMB.toFixed(1)} MB`;
-        videoPreview.classList.add('on');
-        $('mediaBtn').style.display = 'none';
-        startUpload();
-        $('sec-media').classList.remove('has-error');
-        hideError();
-      } catch {
-        showError("Couldn't read that video. Try another file, or send photos instead.");
+        const m = document.createElement('video');
+        m.preload = 'metadata'; m.muted = true; m.src = url;
+        await waitEvent(m, 'loadedmetadata', 8000);
+        d = isFinite(m.duration) ? m.duration : 0;
+        m.removeAttribute('src'); m.load();
+      } catch {}
+      if (d > MAX_VIDEO_SECONDS + 0.5) {
+        mediaMsg(`That video is ${Math.round(d)} seconds. Could you keep it under ${MAX_VIDEO_SECONDS}? Same shot, just shorter.`);
         URL.revokeObjectURL(url);
+        return;
       }
+
+      videoFile = file;
+      videoFrames = [];
+      mode = 'video';
+      videoPreviewEl.src = url;
+      $('videoPreviewMeta').textContent = `${d ? Math.round(d) + ' sec · ' : ''}${sizeMB.toFixed(1)} MB`;
+      videoPreview.classList.add('on');
+      $('mediaBtn').style.display = 'none';
+      clearMediaMsg();
+      hideError();
+      startUpload();
+
+      const gen = up.gen;
+      framesReady = captureFrames(url, d).then(frames => { if (gen === up.gen) videoFrames = frames; });
     }
     function clearVideo() {
       if (videoPreviewEl.src) URL.revokeObjectURL(videoPreviewEl.src);
@@ -635,7 +709,7 @@
       for (const f of files) {
         if (f.type.startsWith('video/')) { await handleVideo(f); break; }
         if (f.type.startsWith('image/')) await addPhoto(f);
-        else showError("That file type isn't supported. Try a photo or a video.");
+        else mediaMsg("That file type isn't supported. Try a photo or a video.");
       }
     });
 
@@ -731,6 +805,7 @@
       hideError();
       ['field-name', 'field-phone'].forEach(id => $(id).classList.remove('has-error'));
       $('sec-media').classList.remove('has-error');
+      $('sec-issue').classList.remove('has-error');
 
       const name = $('customerName').value.trim();
       const phone = $('customerPhone').value.trim();
@@ -744,8 +819,13 @@
       let valid = true;
       if (!name) { $('field-name').classList.add('has-error'); valid = false; }
       if (!phone || !validatePhone(phone)) { $('field-phone').classList.add('has-error'); valid = false; }
-      if (!hasProblemMedia && !labelPhoto) { $('sec-media').classList.add('has-error'); valid = false; }
-      if (!valid) { showError("A couple of things still need filling in."); return; }
+      // Need at least something to go on: a description, the label, or a photo/video
+      if (!hasProblemMedia && !labelPhoto && !description) { $('sec-issue').classList.add('has-error'); valid = false; }
+      if (!valid) {
+        const first = document.querySelector('.sec.has-error, .field.has-error');
+        if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
 
       // Strongly requested, not required: ask once for the label
       if (!labelPhoto && !nudgeShown) { nudgeShown = true; nudge.classList.add('on'); return; }
@@ -770,17 +850,18 @@
           setLoading('Sending to Steve…', 'Just a few seconds.', false);
           // Don't wait for the video: the lead goes now, the upload keeps going.
           if (up.status === 'failed' || up.status === 'idle') { up.tries = 0; startUpload(); }
-          // Give a fresh upload a moment to get its storage key
+          // Give a fresh upload a moment to get its storage key, and the stills a moment to finish
           for (let i = 0; i < 30 && !up.key && up.status === 'uploading'; i++) await new Promise(r => setTimeout(r, 200));
+          await Promise.race([framesReady, new Promise(r => setTimeout(r, 6000))]);
           if (up.key) {
             body = { ...base, mediaType: 'video', videoPath: up.key, videoUploadComplete: up.status === 'done', videoFrameDataUrls: videoFrames };
           } else {
-            // Couldn't even start an upload: send the still frames as photos
+            // Couldn't even start an upload: send whatever stills we have as photos
             body = { ...base, mediaType: 'photos', photoDataUrls: videoFrames.slice(0, MAX_PHOTOS), videoUploadFailed: true };
           }
         } else {
           setLoading('Sending to Steve…', 'Just a few seconds.', false);
-          body = { ...base, mediaType: 'photos', photoDataUrls: photos.map(p => p.dataUrl) };
+          body = { ...base, mediaType: 'photos', photoDataUrls: (mode === 'photos' ? photos : []).map(p => p.dataUrl) };
         }
 
         const resp = await fetch('/api/diagnose', {
