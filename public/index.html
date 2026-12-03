@@ -1550,8 +1550,8 @@
     .ha-btn-pic { border: 2px solid rgba(255,255,255,.85); background: rgba(6,14,28,.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
     .ha-btn-pic svg { fill: var(--blueAcc); width: 22px; height: 22px; }
     .ha-btn-pic:hover, .ha-btn-pic:focus-visible { border-color: var(--blueAcc); background: rgba(66,133,244,.15); }
-    .ha-btn-tx { display: flex; flex-direction: column; align-items: flex-start; }
-    .ha-btn-tx small { font-family: 'Inter', sans-serif; font-size: .78rem; letter-spacing: .02em; text-transform: none; color: rgba(255,255,255,.75); margin-top: 3px; font-weight: 500; }
+    .ha-btn-tx { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .ha-btn-tx small { font-family: 'Inter', sans-serif; font-size: .86rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.88); margin-top: 4px; font-weight: 800; }
     .ha-or { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: .08em; color: rgba(255,255,255,.75); text-transform: uppercase; }
     .ha-strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; background: rgba(6,14,28,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-top: 1px solid rgba(255,255,255,.08); }
     .ha-st { padding: 18px 40px; text-align: center; border-right: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.82); font-size: .95rem; display: flex; align-items: baseline; gap: 8px; }
@@ -1574,6 +1574,25 @@
       .ha-or { font-size: 1.3rem; line-height: 1; }
       .ha-st { flex-direction: column; align-items: center; gap: 2px; flex: 1 1 33%; padding: 14px 6px; font-size: .72rem; }
       .ha-st b { font-size: 1.55rem; }
+      /* Fit the hero to the screen you can actually see (the phone's browser
+         bar would otherwise cover the stats bar). 84px = mobile header. */
+      body #hero { min-height: calc(100vh - 84px); min-height: calc(100svh - 84px); }
+    }
+
+    /* Laptops and up: everything a size bigger */
+    @media (min-width: 1100px) {
+      .ha-eyebrow { font-size: 1.15rem; margin-bottom: 18px; }
+      .ha-h1 { font-size: clamp(5.6rem, 8vw, 8rem); }
+      .ha-sub { max-width: 720px; font-size: 1.4rem; margin: 22px auto 38px; }
+      .ha-ctas { gap: 22px; }
+      .ha-btn { min-height: 76px; padding: 10px 38px; font-size: 1.95rem; }
+      .ha-btn svg { width: 26px; height: 26px; }
+      .ha-btn-pic svg { width: 28px; height: 28px; }
+      .ha-btn-tx small { font-size: .95rem; }
+      .ha-or { font-size: 2.1rem; }
+      .ha-st { padding: 22px 48px; font-size: 1.12rem; }
+      .ha-st b { font-size: 2.3rem; }
+      #hero .h-content { padding-bottom: 150px; }
     }
 
     /* ═══════════════════════════════════════════════════════════════════
