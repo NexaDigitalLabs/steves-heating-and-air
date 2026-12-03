@@ -1,6 +1,7 @@
 // /api/cleanup-old-submissions.js — Vercel cron endpoint
-// Runs daily (configured in vercel.json). Deletes diagnose_submissions rows
-// older than 48 hours along with their associated storage objects.
+// Runs hourly (configured in vercel.json). Deletes diagnose_submissions rows
+// older than 48 hours along with their associated storage objects, then sweeps
+// any leftover files in day-folders older than the cutoff (orphaned uploads).
 //
 // Auth: Vercel cron sends a known secret in the authorization header. Set
 // CRON_SECRET in Vercel env vars to a random string — only requests with
@@ -39,8 +40,14 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Select failed' });
   }
 
+  // Sweep orphaned uploads (e.g. a video uploaded but the form never submitted,
+  // so no row points at it). Files live in YYYY-MM-DD/ folders; once a whole
+  // day's folder is older than the cutoff, everything in it can go.
+  const orphansRemoved = await sweepOldFolders(supabase, cutoff);
+
   if (!oldRows || oldRows.length === 0) {
-    return res.status(200).json({ deleted: 0, mediaRemoved: 0 });
+    console.log(`cleanup: 0 rows, ${orphansRemoved} old files swept`);
+    return res.status(200).json({ deleted: 0, mediaRemoved: 0, orphansRemoved });
   }
 
   // Collect every storage path to delete
@@ -70,9 +77,38 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Delete failed', mediaRemoved });
   }
 
+  console.log(`cleanup: ${oldRows.length} rows, ${mediaRemoved} files, ${orphansRemoved} old files swept`);
   return res.status(200).json({
     deleted: oldRows.length,
     mediaRemoved,
+    orphansRemoved,
     cutoff
   });
+}
+
+async function sweepOldFolders(supabase, cutoffIso) {
+  const cutoff = new Date(cutoffIso).getTime();
+  let removed = 0;
+  try {
+    const { data: top, error } = await supabase.storage.from(STORAGE_BUCKET).list('', { limit: 1000 });
+    if (error) { console.error('Orphan sweep list failed:', error); return 0; }
+    for (const entry of top || []) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.name)) continue;
+      const folderEnd = new Date(`${entry.name}T00:00:00Z`).getTime() + 24 * 60 * 60 * 1000;
+      if (!(folderEnd < cutoff)) continue;
+      // Remove in pages until the folder is empty
+      for (let guard = 0; guard < 50; guard++) {
+        const { data: files, error: listErr } = await supabase.storage.from(STORAGE_BUCKET).list(entry.name, { limit: 1000 });
+        if (listErr || !files || files.length === 0) break;
+        const paths = files.filter(f => f.id).map(f => `${entry.name}/${f.name}`);
+        if (paths.length === 0) break;
+        const { data: gone, error: rmErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        if (rmErr) { console.error('Orphan sweep remove failed:', rmErr); break; }
+        removed += gone?.length || 0;
+      }
+    }
+  } catch (err) {
+    console.error('Orphan sweep failed:', err);
+  }
+  return removed;
 }

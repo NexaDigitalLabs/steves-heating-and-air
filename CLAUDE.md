@@ -62,7 +62,7 @@ Set these in Vercel (Production/Preview/Development) and in `.env.local` for `ve
 | `STEVE_LEADS_EMAIL` | `quote.js`, `diagnose.js` | Inbox that receives leads |
 | `FROM_EMAIL` | `quote.js`, `diagnose.js` | Optional override; defaults to `leads@nexadigitallabs.ai` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `diagnose.js`, `get-upload-url.js`, `cleanup-old-submissions.js` | Photo/video storage + submission rows |
-| `CRON_SECRET` | `cleanup-old-submissions.js` | Bearer token Vercel cron sends to authorize the daily cleanup |
+| `CRON_SECRET` | `cleanup-old-submissions.js` | Bearer token Vercel cron sends to authorize the hourly cleanup |
 
 After editing env vars in Vercel, redeploy so functions pick them up.
 
@@ -93,7 +93,7 @@ All functions are Vercel Node functions, `"type": "module"` (ESM), Node 22.
 - **`quote.js`** — `/quote` form handler. Validates fields, applies a honeypot, renders an HTML email via `escapeHtml`, sends via Resend. No DB. On Resend failure, **still returns 200** so the customer sees success — the lead is logged for manual recovery.
 - **`diagnose.js`** — `/diagnose` upload flow. Accepts up to 3 photos (base64 in body) or 1 video (uploaded to Supabase Storage out-of-band via `get-upload-url.js`, then referenced by path). Uses Claude Sonnet (`claude-sonnet-4-6`) vision with a strict JSON schema; the system prompt enforces hedged-language voice rules and explicitly suppresses email + DB writes for `inappropriate_content` status (deletes uploaded files on detection). Persists to `diagnose_submissions` table in Supabase.
 - **`get-upload-url.js`** — Issues a Supabase presigned upload URL so the browser can `PUT` videos directly to storage, bypassing Vercel's 4.5 MB function body limit.
-- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 10 * * *` daily). Deletes `diagnose_submissions` rows older than 48 h plus their storage objects. Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
+- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 * * * *` hourly). Deletes `diagnose_submissions` rows older than 48 h plus their storage objects, then sweeps whole day-folders (`YYYY-MM-DD/`) older than the cutoff to catch orphaned uploads (e.g. a video uploaded but never submitted). Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
 
 ### Knowledge base (`public/data/knowledge-base.json`)
 

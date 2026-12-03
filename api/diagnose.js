@@ -24,12 +24,13 @@ const STORAGE_BUCKET = 'diagnose-photos';
 const SIGNED_URL_TTL_SECONDS = 48 * 60 * 60; // 48 hours — matches retention
 
 // ── System prompt ───────────────────────────────────────────────────────────
-const SYSTEM_PROMPT = `You are a triage assistant for Steve's Air Conditioning & Heating, a residential HVAC contractor serving Murrieta, Temecula, and the surrounding Inland Empire area of California. A customer has uploaded one or more photos (or a single frame from a short video) and a brief description of an issue. Your job:
+const SYSTEM_PROMPT = `You are a triage assistant for Steve's Air Conditioning & Heating, a residential HVAC contractor serving Murrieta, Temecula, and the surrounding Inland Empire area of California. A customer has uploaded one or more photos (or a few still frames from a short video) and a brief description of an issue. If the message says a photo is the EQUIPMENT LABEL, that image is the unit's nameplate / rating plate (the sticker or metal plate with model and serial numbers). Your job:
 
 1. Determine if the imagery is appropriate (no NSFW/violent/non-business content) and usable for triage.
 2. If usable, identify the equipment type/brand if you can, and surface 1-3 SOFT, hedged possibilities for what might be going on, based on what's visible AND what the customer described.
 3. ALWAYS defer to Steve as the actual answer.
-4. Output structured JSON only — no commentary, no code fences.
+4. If an equipment label is visible in ANY image, read it carefully into equipment_label. Copy model and serial numbers character-for-character; if a character is unreadable use "?" for it rather than guessing. Never invent values.
+5. Output structured JSON only — no commentary, no code fences.
 
 VOICE RULES (strict):
 - Casual, contractor-friendly. Sounds like Steve's dispatch desk, not a chatbot.
@@ -45,6 +46,7 @@ CONTENT SAFETY (highest priority):
 If the imagery contains NSFW content, violence, illegal activity, or anything clearly non-business in a way that suggests deliberate abuse — set status="inappropriate_content", customer_message="Please upload a photo of the equipment you're having trouble with." Leave all other fields null/empty arrays. DO NOT describe what was in the image. DO NOT engage with the content. The steve_summary field stays empty for this status.
 
 USABILITY STATUSES:
+A clear photo of an equipment label on its own counts as usable ("ready") — it identifies the equipment even without a photo of the problem.
 A photo IS usable if you can identify HVAC equipment (AC condenser, furnace, water heater, thermostat, ductwork, mini-split, ductless head, etc.) AND/OR something visibly relevant to the customer's issue. Multiple photos should be evaluated together — they may show different angles, the unit + close-up of an issue, or unit + nameplate.
 
 If imagery is not usable, choose the right status:
@@ -70,8 +72,20 @@ OUTPUT SCHEMA (JSON only, no preamble, no code fences):
   "possibilities": ["1-3 soft hedged possibilities. Empty array unless status is ready."],
   "steve_summary": "Fuller summary for Steve's notification email. Can use technical part names. 2-5 sentences. Empty string if status is inappropriate_content.",
   "estimated_priority": "standard" | "urgent",
-  "safety_flags": ["List of safety tags from above. Empty array if none."]
-}`;
+  "safety_flags": ["List of safety tags from above. Empty array if none."],
+  "equipment_label": null | {
+    "readable": true | false,
+    "brand": "string or null",
+    "model_number": "string or null",
+    "serial_number": "string or null",
+    "manufacture_date": "Month/year if printed on the label or confidently decodable from the serial for this brand, else null",
+    "capacity": "Tonnage / BTU / gallons if shown, else null",
+    "refrigerant": "e.g. R-410A, R-22, R-454B, if shown, else null",
+    "fuel_or_voltage": "Gas type or electrical rating if shown, else null",
+    "notes": "Anything else useful from the label for the technician, or null"
+  }
+}
+Set equipment_label to null if no label is visible. If a label is visible but too blurry to read, set readable=false and, when status would otherwise be ready, mention in steve_summary that the label wasn't readable. equipment_label is for Steve only — never repeat model or serial numbers in customer_message.`;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function parseDataUrl(dataUrl) {
@@ -102,7 +116,26 @@ function formatTimestamp(iso) {
   } catch { return iso; }
 }
 
-function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, description, photoUrls, videoUrl, ai, createdAt }) {
+function buildLabelSection(labelUrl, label, accent) {
+  if (!labelUrl && !label) return '';
+  const rows = label && label.readable !== false ? [
+    ['Brand', label.brand], ['Model #', label.model_number], ['Serial #', label.serial_number],
+    ['Made', label.manufacture_date], ['Capacity', label.capacity], ['Refrigerant', label.refrigerant],
+    ['Fuel / power', label.fuel_or_voltage], ['Notes', label.notes]
+  ].filter(([, v]) => v) : [];
+  const table = rows.length
+    ? `<table style="width: 100%; border-collapse: collapse; font-size: 14px;">${rows.map(([k, v]) =>
+        `<tr><td style="padding: 4px 0; color: #666; width: 100px; vertical-align: top;">${escapeHtml(k)}</td><td style="padding: 4px 0; color: #1a1a1a; font-weight: 600; font-family: ${k.endsWith('#') ? 'Menlo, Consolas, monospace' : 'inherit'};">${escapeHtml(v)}</td></tr>`).join('')}</table>
+       <div style="font-size: 11px; color: #999; margin-top: 6px;">Read automatically from the photo. Double-check against the picture before ordering parts.</div>`
+    : `<div style="font-size: 13px; color: #8a6d1f;">${labelUrl ? "Label photo attached, but it couldn't be read automatically. Open the photo to check." : ''}</div>`;
+  const img = labelUrl ? `<a href="${labelUrl}" target="_blank" style="display: block; flex: 0 0 120px;"><img src="${labelUrl}" alt="Unit label" style="width: 120px; border-radius: 6px; border: 1px solid #e0e6ed; display: block;"/></a>` : '';
+  return `<div style="border: 1px solid #D4A843; background: #fffaf0; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;">
+    <div style="font-size: 12px; color: #8a6d1f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; font-weight: 600;">Unit label</div>
+    <div style="display: flex; gap: 14px; align-items: flex-start;">${img}<div style="flex: 1; min-width: 0;">${table}</div></div>
+  </div>`;
+}
+
+function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, description, photoUrls, videoUrl, labelUrl, videoUploadFailed, ai, createdAt }) {
   const isUrgent = ai?.estimated_priority === 'urgent';
   const accent = isUrgent ? '#C41E1E' : '#2255A4';
   const possibilities = (ai?.possibilities || []).map(p => `<li style="margin: 4px 0; color: #333;">${escapeHtml(p)}</li>`).join('');
@@ -114,8 +147,11 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
   const emailHref = customerEmail ? `mailto:${customerEmail}` : null;
 
   let mediaSection = '';
+  if (videoUploadFailed) {
+    mediaSection += `<div style="background: #fdecec; border-left: 3px solid #C41E1E; padding: 10px 14px; border-radius: 0 6px 6px 0; margin-bottom: 12px; font-size: 13px; color: #7a1414;">The customer's video didn't upload (likely a weak connection), so these are still frames taken from it. Call them if you need the full clip.</div>`;
+  }
   if (videoUrl) {
-    mediaSection = `<div style="margin-bottom: 18px;">
+    mediaSection += `<div style="margin-bottom: 18px;">
       <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">Customer's video <span style="text-transform: none; color: #999; font-weight: normal;">(expires in 48 hours)</span></div>
       <a href="${videoUrl}" target="_blank" style="display: inline-block; background: ${accent}; color: #fff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600;">▶ Watch Video</a>
       <div style="font-size: 12px; color: #888; margin-top: 8px;">Save a copy if you'll need it after 48h.</div>
@@ -125,7 +161,7 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
       <a href="${url}" target="_blank" style="display: block; flex: 1; min-width: 0;"><img src="${url}" alt="Photo ${i + 1}" style="width: 100%; max-width: 100%; border-radius: 6px; border: 1px solid #e0e6ed; display: block;"/></a>
     `).join('');
     const photoCount = photoUrls.length;
-    mediaSection = `<div style="margin-bottom: 18px;">
+    mediaSection += `<div style="margin-bottom: 18px;">
       <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">${photoCount} photo${photoCount > 1 ? 's' : ''} <span style="text-transform: none; color: #999; font-weight: normal;">(expire in 48 hours)</span></div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">${imgs}</div>
       <div style="font-size: 12px; color: #888; margin-top: 6px;">Tap any photo to view full size. Save copies if you'll need them after 48h.</div>
@@ -136,7 +172,7 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
 <html><body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; background: #f5f7fa; color: #1a1a1a;">
   <div style="background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.1);">
     <div style="background: ${accent}; color: #fff; padding: 16px 24px;">
-      <div style="font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .85;">${isUrgent ? '🚨 Urgent Lead' : 'New Photo Lead'}</div>
+      <div style="font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .85;">${isUrgent ? '🚨 Urgent Lead' : (videoUrl ? 'New Video Lead' : 'New Photo Lead')}</div>
       <div style="font-size: 22px; font-weight: 600; margin-top: 4px;">${escapeHtml(customerName)}</div>
     </div>
     <div style="padding: 20px 24px;">
@@ -151,6 +187,7 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
         <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;">Customer's description</div>
         <div style="color: #1a1a1a;">${escapeHtml(description)}</div>
       </div>` : ''}
+      ${buildLabelSection(labelUrl, ai?.equipment_label, accent)}
       ${mediaSection}
       ${ai?.unit_identification ? `<div style="margin-bottom: 14px;">
         <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px;">Unit identification</div>
@@ -190,7 +227,10 @@ export default async function handler(req, res) {
     mediaType,           // 'photos' or 'video'
     photoDataUrls,       // array of base64 photos (mediaType='photos')
     videoPath,           // pre-uploaded supabase path (mediaType='video')
-    videoFrameDataUrl    // base64 first frame for AI vision (mediaType='video')
+    videoFrameDataUrls,  // 1-3 base64 still frames for AI vision (mediaType='video')
+    videoFrameDataUrl,   // legacy single frame (older cached pages)
+    labelPhotoDataUrl,   // optional photo of the unit's nameplate / rating plate
+    videoUploadFailed    // client sent still frames as photos because the video upload failed
   } = req.body || {};
 
   // Server-side validation
@@ -211,11 +251,29 @@ export default async function handler(req, res) {
   let aiImages = [];
   let videoStoragePath = null;
 
+  // Optional label photo — stored first so it's easy to find
+  let labelPath = null;
+  let labelImage = null;
+  if (labelPhotoDataUrl) {
+    const parsed = parseDataUrl(labelPhotoDataUrl);
+    if (!parsed) return res.status(400).json({ error: 'Invalid label photo' });
+    if (parsed.base64.length > 3_000_000) return res.status(413).json({ error: 'Label photo too large' });
+    const ext = (parsed.mediaType.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const path = `${createdAt.slice(0, 10)}/${submissionId}_label.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(path, Buffer.from(parsed.base64, 'base64'), { contentType: parsed.mediaType, upsert: false });
+    if (!upErr) labelPath = path;
+    else console.error('Label upload failed:', upErr);
+    labelImage = parsed;
+  }
+
   if (mediaType === 'photos') {
-    if (!Array.isArray(photoDataUrls) || photoDataUrls.length === 0 || photoDataUrls.length > 3) {
+    const list = Array.isArray(photoDataUrls) ? photoDataUrls : [];
+    if (list.length > 3 || (list.length === 0 && !labelImage)) {
       return res.status(400).json({ error: 'Provide 1-3 photos' });
     }
-    for (const dataUrl of photoDataUrls) {
+    for (const dataUrl of list) {
       const parsed = parseDataUrl(dataUrl);
       if (!parsed) return res.status(400).json({ error: 'Invalid photo data' });
       if (parsed.base64.length > 4_000_000) {
@@ -233,24 +291,36 @@ export default async function handler(req, res) {
   } else {
     // video — already uploaded by client to videoPath; we have first frame for AI
     if (!videoPath || typeof videoPath !== 'string') return res.status(400).json({ error: 'Missing videoPath' });
-    const parsedFrame = parseDataUrl(videoFrameDataUrl);
-    if (!parsedFrame) return res.status(400).json({ error: 'Missing videoFrameDataUrl' });
-    if (parsedFrame.base64.length > 2_000_000) return res.status(413).json({ error: 'Frame too large' });
+    if (!/^\d{4}-\d{2}-\d{2}\/vid_[a-z0-9_]+\.(mp4|mov|webm|m4v)$/.test(videoPath)) return res.status(400).json({ error: 'Invalid videoPath' });
+    const frames = Array.isArray(videoFrameDataUrls) ? videoFrameDataUrls.slice(0, 3) : [videoFrameDataUrl];
+    for (const f of frames) {
+      const parsedFrame = parseDataUrl(f);
+      if (!parsedFrame) continue;
+      if (parsedFrame.base64.length > 2_000_000) return res.status(413).json({ error: 'Frame too large' });
+      aiImages.push(parsedFrame);
+    }
+    if (aiImages.length === 0) return res.status(400).json({ error: 'Missing video frames' });
     videoStoragePath = videoPath;
-    aiImages.push(parsedFrame);
   }
 
   // Call Claude vision with all images
   let ai = null;
   try {
+    const toBlock = img => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } });
+    const imageBlocks = [];
+    if (labelImage) {
+      imageBlocks.push({ type: 'text', text: 'EQUIPMENT LABEL photo (nameplate / rating plate):' }, toBlock(labelImage));
+    }
+    if (aiImages.length > 0) {
+      const what = mediaType === 'video'
+        ? `Still frames from the customer's ${aiImages.length > 1 ? 'video (start, middle, end)' : 'video'}:`
+        : videoUploadFailed ? 'Still frames from a video the customer recorded:' : 'Photos of the problem:';
+      imageBlocks.push({ type: 'text', text: what }, ...aiImages.map(toBlock));
+    }
     const userText = description ? `Customer description: ${description}` : `Customer description: (none provided)`;
-    const imageBlocks = aiImages.map(img => ({
-      type: 'image',
-      source: { type: 'base64', media_type: img.mediaType, data: img.base64 }
-    }));
     const aiResponse = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 1024,
+      max_tokens: 1500,
       system: SYSTEM_PROMPT,
       messages: [{
         role: 'user',
@@ -280,7 +350,7 @@ export default async function handler(req, res) {
   // Suppress email + DB write + delete uploaded media. Customer just gets the
   // message and can re-upload. Steve's inbox stays clean.
   if (ai.status === 'inappropriate_content') {
-    const allPaths = [...photoPaths, ...(videoStoragePath ? [videoStoragePath] : [])];
+    const allPaths = [...(labelPath ? [labelPath] : []), ...photoPaths, ...(videoStoragePath ? [videoStoragePath] : [])];
     if (allPaths.length > 0) {
       try { await supabase.storage.from(STORAGE_BUCKET).remove(allPaths); }
       catch (err) { console.error('Failed to delete inappropriate media:', err); }
@@ -298,7 +368,8 @@ export default async function handler(req, res) {
     customer_email: customerEmail ? customerEmail.slice(0, 120) : null,
     description: description ? description.slice(0, 2000) : null,
     media_type: mediaType,
-    photo_paths: photoPaths.length > 0 ? photoPaths : null,
+    // label path is stored with the photos so the cleanup cron deletes it too
+    photo_paths: (labelPath || photoPaths.length > 0) ? [...(labelPath ? [labelPath] : []), ...photoPaths] : null,
     video_path: videoStoragePath,
     ai_output: ai,
     status: 'new',
@@ -322,6 +393,11 @@ export default async function handler(req, res) {
     const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
     if (data?.signedUrl) signedPhotoUrls.push(data.signedUrl);
   }
+  let signedLabelUrl = null;
+  if (labelPath) {
+    const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(labelPath, SIGNED_URL_TTL_SECONDS);
+    signedLabelUrl = data?.signedUrl || null;
+  }
   if (videoStoragePath) {
     const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(videoStoragePath, SIGNED_URL_TTL_SECONDS);
     signedVideoUrl = data?.signedUrl || null;
@@ -330,10 +406,13 @@ export default async function handler(req, res) {
   // Email Steve via Resend
   try {
     const subjectPrefix = ai.estimated_priority === 'urgent' ? '[URGENT] ' : '[NEW LEAD] ';
-    const emailSubject = `${subjectPrefix}${customerName} — ${ai.unit_identification || (mediaType === 'video' ? 'video submitted' : 'photo submitted')}`;
+    const lbl = ai.equipment_label;
+    const labelBit = lbl && lbl.readable !== false && (lbl.brand || lbl.model_number) ? ` [${[lbl.brand, lbl.model_number].filter(Boolean).join(' ')}]` : '';
+    const emailSubject = `${subjectPrefix}${customerName} — ${ai.unit_identification || (mediaType === 'video' ? 'video submitted' : 'photo submitted')}${labelBit}`;
     const emailHtml = buildEmailHtml({
       submissionId: dbId, customerName, customerPhone, customerEmail, description,
-      photoUrls: signedPhotoUrls, videoUrl: signedVideoUrl,
+      photoUrls: signedPhotoUrls, videoUrl: signedVideoUrl, labelUrl: signedLabelUrl,
+      videoUploadFailed: !!videoUploadFailed,
       ai, createdAt: dbCreatedAt
     });
     await resend.emails.send({
