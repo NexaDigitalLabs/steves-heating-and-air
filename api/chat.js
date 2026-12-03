@@ -15,7 +15,7 @@ let KB = null;
 function loadKB() {
   if (KB) return KB;
   try {
-    const kbPath = path.join(process.cwd(), 'data', 'knowledge-base.json');
+    const kbPath = path.join(process.cwd(), 'public', 'data', 'knowledge-base.json');
     KB = JSON.parse(fs.readFileSync(kbPath, 'utf8'));
     return KB;
   } catch (err) {

@@ -88,14 +88,14 @@ ffmpeg -i public/images/truck-hero.mp4 -ss 0.7 -frames:v 1 -vf "scale=1920:-2" -
 
 1. User clicks the floating bubble (bottom-right), types a question.
 2. Browser POSTs to `/api/chat` with the conversation history.
-3. The serverless function loads `data/knowledge-base.json`, builds a system prompt that includes ALL business info, then calls the Anthropic API (Claude Haiku 4.5).
+3. The serverless function loads `public/data/knowledge-base.json`, builds a system prompt that includes ALL business info, then calls the Anthropic API (Claude Haiku 4.5).
 4. Response gets shown in the chat bubble.
 
 The KB stays server-side — never exposed to the browser. Cost is roughly $0.001-0.003 per conversation depending on length.
 
 ### Updating the knowledge base
 
-Edit `data/knowledge-base.json`. The chatbot picks it up on the next cold start. Push to git → Vercel rebuilds → done. No code changes needed.
+Edit `public/data/knowledge-base.json`. The chatbot picks it up on the next cold start. Push to git → Vercel rebuilds → done. No code changes needed.
 
 The KB has these sections:
 - `business` — name, phone, email, address, hours, credentials (now includes NATE-certified)
