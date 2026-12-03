@@ -223,7 +223,7 @@ export default async function handler(req, res) {
     console.error('Missing required env vars');
     return res.status(500).json({
       status: 'ready',
-      customer_message: "Got your photo and info — Steve will reach out within 1-2 hours."
+      customer_message: "Got your photo and info — Steve will get in touch with you as quickly as possible."
     });
   }
 
@@ -327,8 +327,8 @@ export default async function handler(req, res) {
     ai = {
       status: 'ready',
       customer_message: mediaType === 'video'
-        ? "Got your video and info. Steve will personally review it and reach out within 1-2 hours."
-        : "Got your info. Steve will personally reach out within 1-2 hours.",
+        ? "Got your video and info. Steve will personally review it and get in touch with you as quickly as possible."
+        : "Got your info. Steve will personally get in touch with you as quickly as possible.",
       unit_identification: null,
       possibilities: [],
       steve_summary: mediaType === 'video'
@@ -370,7 +370,7 @@ export default async function handler(req, res) {
   if (!ai || typeof ai !== 'object' || !ai.status) {
     ai = {
       status: 'ready',
-      customer_message: "Got your photo and info — Steve will personally review and reach out within 1-2 hours.",
+      customer_message: "Got your photo and info — Steve will personally review and get in touch with you as quickly as possible.",
       unit_identification: null,
       possibilities: [],
       steve_summary: 'AI triage unavailable for this submission. Photo and customer info captured normally — please review the photo and follow up directly.',
