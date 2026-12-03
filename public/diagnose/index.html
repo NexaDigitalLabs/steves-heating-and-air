@@ -47,14 +47,15 @@
 
     /* Section cards */
     .sec { background: var(--mid); border: 1px solid rgba(255,255,255,.07); border-radius: var(--r-lg); padding: 20px; margin-bottom: 14px; position: relative; }
-    .label-sec { margin-bottom: 20px; border: 1.5px solid rgba(212,168,67,.55); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
+    .label-sec { margin-bottom: 14px; border: 1.5px solid rgba(212,168,67,.6); border-radius: var(--r-lg); padding: 20px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
     .label-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .label-head .sec-title { font-size: 1.3rem; color: var(--gold); }
     .issue-tx { width: 100%; min-height: 96px; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; line-height: 1.5; resize: vertical; -webkit-appearance: none; appearance: none; }
     .issue-tx:focus { outline: none; border-color: var(--blueAcc); }
     .sec.has-error .issue-tx { border-color: var(--red2); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { background: var(--dark); border: 1px solid rgba(66,133,244,.4); color: var(--white); padding: 7px 12px; border-radius: 18px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 520px) { .chips { grid-template-columns: repeat(4, 1fr); } }
+    .chip { background: var(--dark); border: 1px solid rgba(66,133,244,.4); color: var(--white); padding: 10px 8px; border-radius: 18px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; text-align: center; }
     .chip.on { background: rgba(66,133,244,.2); border-color: var(--blueAcc); }
     .sec-title .opt-t { font-family: 'Inter', sans-serif; font-size: .8rem; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
     .sec.has-error { border-color: var(--red2); }
@@ -74,8 +75,8 @@
 
     .where { margin-bottom: 14px; }
     .where-h { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .where-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .where-tab { background: var(--dark); border: 1px solid rgba(255,255,255,.14); color: var(--white); padding: 7px 12px; border-radius: 18px; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .where-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .where-tab { background: var(--dark); border: 1px solid rgba(255,255,255,.14); color: var(--white); padding: 10px 8px; border-radius: 18px; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; text-align: center; }
     .where-tab.on { border-color: var(--gold); background: rgba(212,168,67,.15); }
     .where-tx { display: none; margin-top: 10px; font-size: .86rem; color: rgba(255,255,255,.85); line-height: 1.5; background: var(--dark); border-radius: var(--r); padding: 10px 12px; }
     .where-tx.on { display: block; }
@@ -232,7 +233,7 @@
   <main class="wrap">
     <div class="ph" id="pageHead">
       <h1>Show Steve <em>the problem.</em></h1>
-      <p>Snap the unit's label, tell Steve what's happening, and add a photo or video if you can. He looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
+      <p>Snap the unit's label, tell Steve what's happening, and add a photo or video if you can. He'll get in touch with you as quickly as possible.</p>
     </div>
 
     <div class="error-banner" id="errorBanner"></div>
@@ -241,8 +242,7 @@
     <form id="diagnoseForm" novalidate>
 
       <!-- 1. Unit label + what's going on -->
-      <section class="sec" id="sec-issue">
-        <div class="label-sec" id="sec-label">
+      <div class="label-sec" id="sec-label">
         <div class="label-head">
           <div class="sec-title">Snap the unit's label</div>
           <div class="sec-badge">Steve's #1 ask</div>
@@ -298,7 +298,9 @@
         </div>
 
         <p class="skip-note" id="labelSkipNote">Can't find it or can't reach it safely? No problem, skip this step. Please don't open up the unit or remove any panels to get to it.</p>
-        </div>
+      </div>
+
+      <section class="sec" id="sec-issue">
 
         <div class="sec-head">
           <div class="sec-num">1</div>
@@ -312,6 +314,7 @@
           <button type="button" class="chip">Leaking water</button>
           <button type="button" class="chip">Frozen / ice</button>
           <button type="button" class="chip">Bad smell</button>
+          <button type="button" class="chip" data-other="1">Something else</button>
         </div>
         <textarea class="issue-tx" id="customerDesc" name="customerDesc" placeholder="Tap one above or type it out, e.g. AC runs but the house won't cool down, started this morning" maxlength="800"></textarea>
         <p class="sec-error" id="issueError">Tell Steve what's going on, or add a photo or video.</p>
@@ -510,6 +513,7 @@
     document.querySelectorAll('#chips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
         const ta = $('customerDesc');
+        if (chip.dataset.other) { ta.focus(); return; } // just jump to the text box
         const word = chip.textContent.trim();
         const parts = ta.value.split(/\s*,\s*/).filter(Boolean);
         const i = parts.findIndex(p => p.toLowerCase() === word.toLowerCase());
@@ -909,7 +913,7 @@
       else if (needsRetry) { icon.className = 'result-icon retry'; icon.textContent = '?'; title.textContent = 'One More Thing'; }
       else { icon.className = 'result-icon ok'; icon.textContent = '✓'; title.textContent = "Got it — Steve will be in touch."; }
 
-      $('resultMsg').textContent = r.customer_message || "Steve will reach out within 1–2 hours.";
+      $('resultMsg').textContent = r.customer_message || "Steve will get in touch with you as quickly as possible.";
 
       if (r.unit_identification) { unitBox.style.display = 'block'; $('resultUnitVal').textContent = r.unit_identification; }
       if (Array.isArray(r.possibilities) && r.possibilities.length > 0) {

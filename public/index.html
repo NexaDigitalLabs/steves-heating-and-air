@@ -1531,6 +1531,70 @@
       .ht-val { font-size: 6rem; }
     }
 
+
+    /* ═══════════════════════════════════════════════════════════════════
+       HERO — Option A (calm & centered): eyebrow, one headline, one line,
+       Call Steve / or / Send a Pic, stats bar along the bottom
+       ═══════════════════════════════════════════════════════════════════ */
+    #hero .h-content { padding-bottom: 130px; }
+    .ha-eyebrow { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .95rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .ha-h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(3.4rem, 7vw, 6.2rem); line-height: .92; letter-spacing: .01em; color: var(--white); text-shadow: 0 2px 24px rgba(0,0,0,.6); margin: 0; }
+    .ha-h1 span { color: var(--blueAcc); }
+    .ha-sub { max-width: 560px; margin: 18px auto 30px; color: rgba(255,255,255,.86); font-size: 1.1rem; line-height: 1.55; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+    .ha-ctas { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .ha-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 8px 28px; border-radius: 10px; text-decoration: none; color: var(--white); font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .06em; line-height: 1; transition: transform .2s, background .2s, box-shadow .2s, border-color .2s; }
+    .ha-btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+    .ha-btn:hover, .ha-btn:focus-visible { transform: translateY(-2px); outline: none; }
+    .ha-btn-call { background: var(--red); box-shadow: 0 8px 24px rgba(196,30,30,.4); }
+    .ha-btn-call:hover, .ha-btn-call:focus-visible { background: var(--red2); }
+    .ha-btn-pic { border: 2px solid rgba(255,255,255,.85); background: rgba(6,14,28,.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .ha-btn-pic svg { fill: var(--blueAcc); width: 22px; height: 22px; }
+    .ha-btn-pic:hover, .ha-btn-pic:focus-visible { border-color: var(--blueAcc); background: rgba(66,133,244,.15); }
+    .ha-btn-tx { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .ha-btn-tx small { font-family: 'Inter', sans-serif; font-size: .86rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.88); margin-top: 4px; font-weight: 800; }
+    .ha-or { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: .08em; color: rgba(255,255,255,.75); text-transform: uppercase; }
+    .ha-strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; background: rgba(6,14,28,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-top: 1px solid rgba(255,255,255,.08); }
+    .ha-st { padding: 18px 40px; text-align: center; border-right: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.82); font-size: .95rem; display: flex; align-items: baseline; gap: 8px; }
+    .ha-st:last-child { border-right: 0; }
+    .ha-st b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.8rem; letter-spacing: .03em; color: var(--white); }
+    .ha-st i { font-style: normal; color: var(--gold); }
+
+    /* Floating call + chat buttons stay hidden until the visitor scrolls past
+       the hero's stats bar (both actions are already front and center there). */
+    .sticall, #chatbot-launcher { transition: opacity .3s ease, transform .3s ease, visibility .3s; }
+    body.hero-in-view .sticall, body.hero-in-view #chatbot-launcher:not(.open) { opacity: 0; visibility: hidden; transform: translateY(20px); pointer-events: none; }
+
+    @media (max-width: 768px) {
+      #hero .h-content { padding: 64px 20px 130px; }
+      .ha-eyebrow { font-size: .74rem; letter-spacing: .16em; }
+      .ha-h1 { font-size: 3.5rem; }
+      .ha-sub { font-size: 1rem; margin: 14px auto 24px; }
+      .ha-ctas { flex-direction: column; gap: 10px; }
+      .ha-btn { width: 100%; max-width: 360px; min-height: 58px; }
+      .ha-or { font-size: 1.3rem; line-height: 1; }
+      .ha-st { flex-direction: column; align-items: center; gap: 2px; flex: 1 1 33%; padding: 14px 6px; font-size: .72rem; }
+      .ha-st b { font-size: 1.55rem; }
+      /* Fit the hero to the screen you can actually see (the phone's browser
+         bar would otherwise cover the stats bar). 84px = mobile header. */
+      body #hero { min-height: calc(100vh - 84px); min-height: calc(100svh - 84px); }
+    }
+
+    /* Laptops and up: everything a size bigger */
+    @media (min-width: 1100px) {
+      .ha-eyebrow { font-size: 1.15rem; margin-bottom: 18px; }
+      .ha-h1 { font-size: clamp(5.6rem, 8vw, 8rem); }
+      .ha-sub { max-width: 720px; font-size: 1.4rem; margin: 22px auto 38px; }
+      .ha-ctas { gap: 22px; }
+      .ha-btn { min-height: 76px; padding: 10px 38px; font-size: 1.95rem; }
+      .ha-btn svg { width: 26px; height: 26px; }
+      .ha-btn-pic svg { width: 28px; height: 28px; }
+      .ha-btn-tx small { font-size: .95rem; }
+      .ha-or { font-size: 2.1rem; }
+      .ha-st { padding: 22px 48px; font-size: 1.12rem; }
+      .ha-st b { font-size: 2.3rem; }
+      #hero .h-content { padding-bottom: 150px; }
+    }
+
     /* ═══════════════════════════════════════════════════════════════════
        RESPONSIVE
        ═══════════════════════════════════════════════════════════════════ */
@@ -1939,25 +2003,27 @@
 
     <!-- Layer 4: centered text content -->
     <div class="h-content">
-      <h1 class="h-h1 fade-stage fade-s1">
-        <span class="l1">Honest HVAC</span>
-        <span class="l2">Murrieta &middot; Temecula</span>
-      </h1>
-      <div class="h-tagline fade-stage fade-s2">Same-Day Service · NATE-Certified · No Upsells</div>
-      <div class="h-ctas fade-stage fade-s3">
-        <a href="tel:9516343233" class="btn btn-red btn-lg">Call Now</a>
-      </div>
-      <div class="h-trust fade-stage fade-s3">
-        <div class="ht-item"><div class="ht-val">20<span>+</span></div><div class="ht-lbl">Years in SoCal</div></div>
-        <div class="ht-item"><div class="ht-val">5<span>★</span></div><div class="ht-lbl">Avg Rating</div></div>
-        <div class="ht-item"><div class="ht-val">612<span>+</span></div><div class="ht-lbl">Five-Star Reviews</div></div>
-      </div>
-      <div class="h-photo-row fade-stage fade-s3">
-        <a href="/diagnose/" class="h-photo" aria-label="Have an issue? Send a photo to Steve">
+      <div class="ha-eyebrow fade-stage fade-s1">Murrieta &middot; Temecula &middot; SW Riverside County</div>
+      <h1 class="ha-h1 fade-stage fade-s1">Honest HVAC.<br/><span>No upsells.</span></h1>
+      <p class="ha-sub fade-stage fade-s2">Same-day service from a NATE-certified tech who tells you what's actually wrong, and what isn't.</p>
+      <div class="ha-ctas fade-stage fade-s3">
+        <a href="tel:9516343233" class="ha-btn ha-btn-call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2a15.05 15.05 0 0 1-6.59-6.58l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>
+          <span>Call Steve</span>
+        </a>
+        <span class="ha-or" aria-hidden="true">or</span>
+        <a href="/diagnose/" class="ha-btn ha-btn-pic">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
-          <span>Have an Issue? <strong>Send a Pic or Video</strong></span>
+          <span class="ha-btn-tx">Send a Pic or Video<small>of the problem</small></span>
         </a>
       </div>
+    </div>
+
+    <!-- Stats bar along the bottom of the hero -->
+    <div class="ha-strip" id="heroStrip">
+      <div class="ha-st"><b>20+</b><span>Years in SoCal</span></div>
+      <div class="ha-st"><b>5.0 <i>&#9733;</i></b><span>Google rating</span></div>
+      <div class="ha-st"><b>612+</b><span>Five-star reviews</span></div>
     </div>
   </section>
 
@@ -2799,6 +2865,21 @@ async function cbAsk(text) {
   measure();
   if (!reduceMotion) startAutoplay();
 })();
+</script>
+
+<script>
+  // Hide the floating call + chat buttons while the hero (and its stats bar) is on screen
+  (function () {
+    var strip = document.getElementById('heroStrip');
+    if (!strip || !('IntersectionObserver' in window)) return;
+    document.body.classList.add('hero-in-view');
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      // in view, or still below the fold (page not scrolled yet) -> keep hidden
+      var hide = e.isIntersecting || e.boundingClientRect.top > 0;
+      document.body.classList.toggle('hero-in-view', hide);
+    }).observe(strip);
+  })();
 </script>
 </body>
 </html>
