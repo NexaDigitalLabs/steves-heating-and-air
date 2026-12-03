@@ -61,8 +61,9 @@ Set these in Vercel (Production/Preview/Development) and in `.env.local` for `ve
 | `RESEND_API_KEY` | `quote.js`, `diagnose.js` | Outbound email |
 | `STEVE_LEADS_EMAIL` | `quote.js`, `diagnose.js` | Inbox that receives leads |
 | `FROM_EMAIL` | `quote.js`, `diagnose.js` | Optional override; defaults to `leads@nexadigitallabs.ai` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `diagnose.js`, `get-upload-url.js`, `cleanup-old-submissions.js` | Photo/video storage + submission rows |
-| `CRON_SECRET` | `cleanup-old-submissions.js` | Bearer token Vercel cron sends to authorize the daily cleanup |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `diagnose.js`, `cleanup-old-submissions.js` | Photo storage (incl. label photo + video stills) + submission rows |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | `_r2.js` (used by `get-upload-url.js`, `diagnose.js`, `cleanup-old-submissions.js`) | Customer videos in Cloudflare R2 bucket `steves-diagnose-videos` (account "NexaAgent Social"). Token is Object Read & Write scoped to that bucket only. Bucket has a 2-day lifecycle delete rule and a CORS policy allowing PUT/GET. |
+| `CRON_SECRET` | `cleanup-old-submissions.js` | Bearer token Vercel cron sends to authorize the hourly cleanup |
 
 After editing env vars in Vercel, redeploy so functions pick them up.
 
@@ -91,9 +92,10 @@ All functions are Vercel Node functions, `"type": "module"` (ESM), Node 22.
 
 - **`chat.js`** — Floating chatbot. Loads `public/data/knowledge-base.json` once per cold start (Vercel's File Trace bundles the JSON automatically because of the static `fs.readFileSync` call from `process.cwd()` — don't make that path dynamic). Builds the system prompt from KB + live Pacific Time context + sanitized page context. Calls Claude Haiku (`claude-haiku-4-5-20251001`). Parses a trailing `[LEAD_CAPTURED:NAME=…|PHONE=…|TOPIC=…]` tag out of model output to detect captured leads and logs them; the cleaned reply is returned to the browser. The lead capture protocol is defined in the system prompt — change it in lockstep with `extractLead()`.
 - **`quote.js`** — `/quote` form handler. Validates fields, applies a honeypot, renders an HTML email via `escapeHtml`, sends via Resend. No DB. On Resend failure, **still returns 200** so the customer sees success — the lead is logged for manual recovery.
-- **`diagnose.js`** — `/diagnose` upload flow. Accepts up to 3 photos (base64 in body) or 1 video (uploaded to Supabase Storage out-of-band via `get-upload-url.js`, then referenced by path). Uses Claude Sonnet (`claude-sonnet-4-6`) vision with a strict JSON schema; the system prompt enforces hedged-language voice rules and explicitly suppresses email + DB writes for `inappropriate_content` status (deletes uploaded files on detection). Persists to `diagnose_submissions` table in Supabase.
-- **`get-upload-url.js`** — Issues a Supabase presigned upload URL so the browser can `PUT` videos directly to storage, bypassing Vercel's 4.5 MB function body limit.
-- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 10 * * *` daily). Deletes `diagnose_submissions` rows older than 48 h plus their storage objects. Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
+- **`diagnose.js`** — `/diagnose` upload flow. Accepts up to 3 photos (base64 in body) or 1 video (uploaded by the browser straight to Cloudflare R2 via a presigned URL from `get-upload-url.js`, referenced by key; stored in the DB as `r2:<key>`). Also accepts an optional label (nameplate) photo, read into `equipment_label` for Steve's email only. The video upload starts in the background when the customer picks it, and the lead is sent without waiting for it to finish (`videoUploadComplete:false` adds a note to the email); 3 still frames are always stored in Supabase so Steve sees something even if the video never lands. Uses Claude Sonnet (`claude-sonnet-4-6`) vision with a strict JSON schema; the system prompt enforces hedged-language voice rules and explicitly suppresses email + DB writes for `inappropriate_content` status (deletes uploaded files on detection). Persists to `diagnose_submissions` table in Supabase.
+- **`get-upload-url.js`** — Issues a 15-minute presigned R2 `PUT` URL so the browser uploads videos directly to Cloudflare, bypassing Vercel's 4.5 MB function body limit. R2 was chosen over Cloudflare Stream on purpose: Stream sends account-wide webhooks (they'd hit SocialMob's handler, which shares the account); R2 sends no notifications at all.
+- **`_r2.js`** — shared R2 helpers (presign PUT/GET, delete) using `aws4fetch`. Underscore prefix = not a route.
+- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 * * * *` hourly). Deletes `diagnose_submissions` rows older than 48 h plus their storage objects, then sweeps whole day-folders (`YYYY-MM-DD/`) older than the cutoff to catch orphaned uploads (e.g. a video uploaded but never submitted). Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
 
 ### Knowledge base (`public/data/knowledge-base.json`)
 
@@ -104,7 +106,7 @@ Single source of truth for the chatbot — business info, hours, services, FAQs,
 - **Service-area business framing.** Steve has no storefront. Chat system prompt explicitly forbids giving out a physical address or inviting visits — preserve that if you touch the prompt.
 - **Lead-capture tag is parsed by regex.** The `[LEAD_CAPTURED:...]` tag must remain the *last* thing in model output, and the regex in `extractLead()` is anchored to end-of-string. Any prompt change that lets the model add trailing text will break lead detection.
 - **Resilience on failure.** `quote.js` and `diagnose.js` deliberately return 200 to the user even when downstream sends fail, so the customer-facing flow never breaks. Failures are logged; don't change this to leak errors to the customer without a deliberate decision.
-- **Vercel function body limit.** 4.5 MB. Videos must go through `get-upload-url.js` → Supabase Storage. Photos under that limit are OK as base64.
+- **Vercel function body limit.** 4.5 MB. Videos must go through `get-upload-url.js` → Cloudflare R2. Photos under that limit are OK as base64.
 - **Phone number `(951) 634-3233` is hardcoded** as a fallback in chat error responses. If the business phone changes, grep for it across `api/` and `public/`.
 - **The chatbot widget doesn't currently forward `page-context` to `/api/chat`** — the meta tag is set on every non-homepage page and the API accepts a `pageContext` parameter, but `public/assets/chatbot.js` only sends `{ messages }`. This is a logged bug; see "Known issues" below.
 

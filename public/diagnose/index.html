@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
   <style>
     :root {
@@ -21,88 +21,151 @@
       --redDark: #8B1414; --white: #FFFFFF; --muted: #8BA3BF;
       --dark: #060E1C; --mid: #0D1A30; --gold: #D4A843;
       --green: #2BB673; --greenDark: #1F8A57;
-      --r: 8px; --r-lg: 14px;
+      --r: 10px; --r-lg: 16px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--dark); color: var(--white); min-height: 100vh; line-height: 1.55; }
+    input[type="file"] { display: none; }
 
     /* Mini header */
-    .mh { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(8,21,48,.92); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mh { padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(8,21,48,.94); border-bottom: 1px solid rgba(255,255,255,.08); }
     .mh-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
-    .mh-logo img { height: 36px; width: auto; }
+    .mh-logo img { height: 34px; width: auto; }
     .mh-logo span { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: .04em; }
-    .mh-back { color: var(--muted); text-decoration: none; font-size: .88rem; font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; transition: color .2s; }
-    .mh-back:hover { color: var(--white); }
+    .mh-call { display: inline-flex; align-items: center; gap: 6px; background: var(--green); color: var(--white); text-decoration: none; padding: 8px 14px; border-radius: 22px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .9rem; letter-spacing: .04em; }
+    .mh-call:hover { background: var(--greenDark); }
+    .mh-call svg { width: 15px; height: 15px; fill: currentColor; }
 
-    .wrap { max-width: 720px; margin: 0 auto; padding: 36px 20px 80px; }
+    .wrap { max-width: 600px; margin: 0 auto; padding: 26px 18px 70px; }
 
-    /* Page header */
-    .ph { text-align: center; margin-bottom: 40px; }
-    .ph .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .82rem; letter-spacing: .18em; text-transform: uppercase; color: var(--blueAcc); margin-bottom: 16px; }
-    .ph .eyebrow::before { content: ''; display: block; width: 24px; height: 2px; background: var(--blueAcc); }
-    .ph h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; letter-spacing: .02em; margin-bottom: 14px; }
-    .ph h1 em { font-style: normal; color: var(--red); }
-    .ph p { color: rgba(255,255,255,.78); font-size: 1.05rem; max-width: 540px; margin: 0 auto; }
+    /* Hero */
+    .ph { text-align: center; margin-bottom: 22px; }
+    .ph h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.3rem, 8vw, 3.2rem); line-height: 1; letter-spacing: .02em; margin-bottom: 10px; }
+    .ph h1 em { font-style: normal; color: var(--red2); }
+    .ph p { color: rgba(255,255,255,.8); font-size: 1rem; max-width: 470px; margin: 0 auto; }
 
-    /* Steps */
-    .steps { display: flex; gap: 12px; margin-bottom: 36px; }
-    .step { flex: 1; background: var(--mid); border: 1px solid rgba(255,255,255,.06); border-radius: var(--r-lg); padding: 14px 12px; text-align: center; }
-    .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--blueAcc); line-height: 1; margin-bottom: 6px; letter-spacing: .04em; }
-    .step-tx { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--white); }
+    /* Section cards */
+    .sec { background: var(--mid); border: 1px solid rgba(255,255,255,.07); border-radius: var(--r-lg); padding: 20px; margin-bottom: 14px; position: relative; }
+    .label-sec { margin-bottom: 20px; border: 1.5px solid rgba(212,168,67,.55); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(212,168,67,.10), rgba(212,168,67,.02)); }
+    .label-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .label-head .sec-title { font-size: 1.3rem; color: var(--gold); }
+    .issue-tx { width: 100%; min-height: 96px; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; line-height: 1.5; resize: vertical; -webkit-appearance: none; appearance: none; }
+    .issue-tx:focus { outline: none; border-color: var(--blueAcc); }
+    .sec.has-error .issue-tx { border-color: var(--red2); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { background: var(--dark); border: 1px solid rgba(66,133,244,.4); color: var(--white); padding: 7px 12px; border-radius: 18px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .chip.on { background: rgba(66,133,244,.2); border-color: var(--blueAcc); }
+    .sec-title .opt-t { font-family: 'Inter', sans-serif; font-size: .8rem; color: var(--muted); letter-spacing: 0; text-transform: none; margin-left: 6px; }
+    .sec.has-error { border-color: var(--red2); }
+    .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .sec-num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--blueAcc); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; }
 
-    /* Form card */
-    .card { background: var(--mid); border: 1px solid rgba(255,255,255,.06); border-radius: var(--r-lg); padding: 32px; margin-bottom: 20px; }
-    .card-intro { color: rgba(255,255,255,.78); font-size: .98rem; line-height: 1.65; margin-bottom: 24px; }
+    .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .03em; line-height: 1; }
+    .sec-badge { margin-left: auto; background: var(--gold); color: var(--navy); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 12px; white-space: nowrap; }
+    .sec-sub { color: rgba(255,255,255,.8); font-size: .93rem; line-height: 1.5; margin-bottom: 14px; }
 
-    .field { margin-bottom: 20px; }
-    .field label { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .field input, .field textarea { width: 100%; background: var(--dark); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r); padding: 14px 16px; color: var(--white); font-family: inherit; font-size: 1rem; transition: border-color .2s, background .2s; -webkit-appearance: none; appearance: none; }
-    .field input:focus, .field textarea:focus { outline: none; border-color: var(--blueAcc); background: rgba(11,29,58,.6); }
-    .field textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
-    .field-hint { display: block; font-size: .82rem; color: var(--muted); margin-top: 6px; }
-    .field-error { display: none; color: var(--red2); font-size: .85rem; margin-top: 6px; }
-    .field.has-error input, .field.has-error textarea { border-color: var(--red2); }
-    .field.has-error .field-error { display: block; }
-    .opt { color: var(--muted); font-weight: normal; text-transform: none; letter-spacing: 0; font-size: .82rem; }
+    /* Label explainer */
+    .label-row { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .label-art { flex: 0 0 132px; }
+    .label-art svg { width: 132px; height: auto; display: block; }
+    .label-copy { font-size: .88rem; color: rgba(255,255,255,.82); line-height: 1.5; }
+    .label-copy b { color: var(--white); }
 
-    /* Upload mode picker */
-    .ump { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .ump-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px 10px; background: var(--dark); border: 1px dashed rgba(74,122,181,.35); border-radius: var(--r); color: var(--white); font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
-    .ump-btn:hover { border-color: var(--blueAcc); background: rgba(11,29,58,.4); }
-    .ump-btn:active { transform: scale(.98); }
-    .ump-btn svg { width: 24px; height: 24px; fill: var(--blueAcc); }
-    .ump input[type="file"] { display: none; }
+    .where { margin-bottom: 14px; }
+    .where-h { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .where-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .where-tab { background: var(--dark); border: 1px solid rgba(255,255,255,.14); color: var(--white); padding: 7px 12px; border-radius: 18px; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .where-tab.on { border-color: var(--gold); background: rgba(212,168,67,.15); }
+    .where-tx { display: none; margin-top: 10px; font-size: .86rem; color: rgba(255,255,255,.85); line-height: 1.5; background: var(--dark); border-radius: var(--r); padding: 10px 12px; }
+    .where-tx.on { display: block; }
 
-    /* Photo slot grid */
-    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    .slot { aspect-ratio: 1; background: var(--dark); border: 1px dashed rgba(255,255,255,.12); border-radius: var(--r); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .slot.has-img { border-style: solid; border-color: rgba(74,122,181,.4); }
-    .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .slot-empty-icon { color: var(--muted); opacity: .4; }
-    .slot-rm { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(196,30,30,.85); color: var(--white); border: none; font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .slot-rm:hover { background: var(--red2); }
-    .slots-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: .85rem; color: var(--muted); }
-    .slots-add { color: var(--blueAcc); background: none; border: none; font-family: inherit; font-size: .88rem; cursor: pointer; padding: 0; font-weight: 600; }
-    .slots-add:hover { text-decoration: underline; }
-    .slots-add:disabled { color: var(--muted); cursor: not-allowed; text-decoration: none; }
+    /* Big buttons */
+    .big { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 18px; border-radius: 14px; cursor: pointer; text-align: left; transition: transform .15s, border-color .2s, background .2s; }
+    .big:active { transform: scale(.985); }
+    .big svg { flex: 0 0 34px; width: 34px; height: 34px; fill: currentColor; }
+    .big b { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 1.45rem; letter-spacing: .04em; line-height: 1.05; }
+    .big small { display: block; font-size: .8rem; color: rgba(255,255,255,.7); }
+    .big-label { background: rgba(212,168,67,.12); border: 2px dashed rgba(212,168,67,.7); color: var(--gold); }
+    .big-label b { color: var(--white); }
+    .big-label:hover { background: rgba(212,168,67,.2); }
+    .big-media { flex-direction: column; text-align: center; min-height: 150px; background: linear-gradient(160deg, var(--blue), var(--navy)); border: 2px dashed rgba(66,133,244,.65); color: var(--white); }
+    .big-media svg { width: 46px; height: 46px; flex-basis: auto; }
+    .big-media:hover { border-color: var(--blueAcc); }
+    .skip-note { font-size: .8rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+
+    /* Label preview */
+    .label-prev { display: none; align-items: center; gap: 12px; background: var(--dark); border: 1px solid rgba(43,182,115,.5); border-radius: 12px; padding: 10px; }
+    .label-prev.on { display: flex; }
+    .label-prev img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+    .label-prev-tx { flex: 1; font-size: .9rem; }
+    .label-prev-tx b { color: var(--green); display: block; }
+    .label-prev-tx span { color: var(--muted); font-size: .8rem; }
+    .link-btn { background: none; border: none; color: var(--blueAcc); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; padding: 4px; }
+    .link-btn.danger { color: var(--red2); }
+
+    /* Photo thumbs */
+    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; position: relative; background: var(--dark); border: 1px solid rgba(74,122,181,.45); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-rm { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(196,30,30,.9); color: var(--white); border: none; font-size: 18px; line-height: 1; cursor: pointer; }
+    .thumb-add { aspect-ratio: 1; border-radius: 10px; border: 1.5px dashed rgba(66,133,244,.5); background: var(--dark); color: var(--blueAcc); font-weight: 600; font-size: .85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; }
 
     /* Video preview */
-    .vid-prev { margin-top: 12px; background: var(--dark); border: 1px solid rgba(74,122,181,.4); border-radius: var(--r); overflow: hidden; }
-    .vid-prev video { width: 100%; max-height: 360px; display: block; background: #000; }
-    .vid-prev-meta { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: .85rem; color: var(--muted); }
-    .vid-prev-clear { color: var(--red2); background: none; border: none; font-family: inherit; font-size: .85rem; cursor: pointer; padding: 0; }
-    .vid-prev-clear:hover { text-decoration: underline; }
+    .vid-prev { display: none; margin-top: 12px; background: var(--dark); border: 1px solid rgba(74,122,181,.45); border-radius: 12px; overflow: hidden; }
+    .vid-prev.on { display: block; }
+    .vid-prev video { width: 100%; max-height: 320px; display: block; background: #000; }
+    .vid-prev-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: .84rem; color: var(--muted); }
 
-    /* Submit + result + loading + error (same as before) */
-    .submit-row { margin-top: 28px; }
-    .btn-submit { width: 100%; background: var(--red); color: var(--white); border: none; padding: 18px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: .06em; cursor: pointer; transition: background .2s, transform .15s, opacity .2s; }
+    .up-status { font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .up-status.done { color: var(--green); }
+    .up-status.fail { color: var(--gold); }
+    .up-bar { height: 4px; background: rgba(74,122,181,.18); }
+    .up-bar i { display: block; height: 100%; width: 0%; background: var(--blueAcc); transition: width .25s; }
+    .finish { display: none; background: var(--dark); border-radius: var(--r); padding: 14px 16px; margin-bottom: 18px; text-align: center; }
+    .finish.on { display: block; }
+    .finish-tx { font-size: .92rem; margin-bottom: 8px; }
+    .finish .up-bar { border-radius: 3px; overflow: hidden; height: 6px; }
+    .media-tip { font-size: .82rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .sec-error { display: none; color: var(--red2); font-size: .86rem; margin-top: 8px; }
+    .sec.has-error .sec-error { display: block; }
+
+    /* Contact fields */
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field textarea { width: 100%; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; -webkit-appearance: none; appearance: none; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--blueAcc); }
+    .field textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+    .field-error { display: none; color: var(--red2); font-size: .82rem; margin-top: 5px; }
+    .field.has-error input { border-color: var(--red2); }
+    .field.has-error .field-error { display: block; }
+    .opt { color: var(--muted); font-weight: normal; text-transform: none; letter-spacing: 0; font-size: .8rem; }
+    details.more { margin: 2px 0 4px; }
+    details.more summary { cursor: pointer; color: var(--blueAcc); font-weight: 600; font-size: .92rem; list-style: none; padding: 4px 0 10px; }
+    details.more summary::-webkit-details-marker { display: none; }
+
+    .btn-submit { width: 100%; background: var(--red); color: var(--white); border: none; padding: 17px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .06em; cursor: pointer; transition: background .2s, transform .15s, opacity .2s; margin-top: 6px; }
     .btn-submit:hover:not(:disabled) { background: var(--red2); }
-    .btn-submit:active:not(:disabled) { transform: scale(.99); }
     .btn-submit:disabled { opacity: .5; cursor: not-allowed; }
-    .privacy-note { font-size: .82rem; color: var(--muted); margin-top: 14px; text-align: center; line-height: 1.5; }
+    .privacy-note { font-size: .8rem; color: var(--muted); margin-top: 12px; text-align: center; line-height: 1.5; }
 
-    .loading-card { display: none; text-align: center; padding: 60px 32px; }
+    .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); margin-top: 18px; }
+    .trust b { color: var(--gold); }
+
+    /* Label nudge sheet */
+    .nudge-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; align-items: flex-end; justify-content: center; }
+    .nudge-bg.on { display: flex; }
+    .nudge { background: var(--mid); border-top: 3px solid var(--gold); border-radius: 18px 18px 0 0; padding: 24px 20px 28px; width: 100%; max-width: 600px; animation: up .25s ease; }
+    @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .nudge h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: .03em; margin-bottom: 6px; }
+    .nudge p { color: rgba(255,255,255,.82); font-size: .95rem; margin-bottom: 18px; }
+    .nudge .btn-gold { display: block; width: 100%; background: var(--gold); color: var(--navy); border: none; padding: 15px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: .05em; cursor: pointer; margin-bottom: 10px; text-align: center; }
+    .nudge .btn-ghost { display: block; width: 100%; background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,.25); padding: 13px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; letter-spacing: .05em; cursor: pointer; }
+
+    /* Loading / result / error */
+    .card { background: var(--mid); border: 1px solid rgba(255,255,255,.07); border-radius: var(--r-lg); padding: 28px; margin-bottom: 20px; }
+    .loading-card { display: none; text-align: center; padding: 56px 28px; }
     .loading-card.active { display: block; }
     .spinner { width: 56px; height: 56px; margin: 0 auto 24px; border: 4px solid rgba(74,122,181,.18); border-top-color: var(--blueAcc); border-radius: 50%; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -112,7 +175,7 @@
     .loading-progress.active { display: block; }
     .loading-progress-bar { height: 100%; background: var(--blueAcc); width: 0%; transition: width .3s; }
 
-    .result-card { display: none; padding: 32px; }
+    .result-card { display: none; }
     .result-card.active { display: block; }
     .result-icon { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 1.8rem; }
     .result-icon.ok { background: rgba(43,182,115,.15); color: var(--green); }
@@ -126,28 +189,23 @@
     .result-poss { background: var(--dark); border-radius: var(--r); padding: 18px 20px; margin-bottom: 20px; }
     .result-poss-h { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
     .result-poss ul { list-style: none; padding: 0; margin: 0; }
-    .result-poss li { padding: 8px 0; padding-left: 22px; position: relative; color: rgba(255,255,255,.88); font-size: .96rem; line-height: 1.5; }
+    .result-poss li { padding: 8px 0 8px 22px; position: relative; color: rgba(255,255,255,.88); font-size: .96rem; line-height: 1.5; }
     .result-poss li::before { content: ''; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; background: var(--blueAcc); border-radius: 50%; }
     .result-defer { color: var(--muted); font-size: .9rem; font-style: italic; text-align: center; margin: 18px 0 22px; }
     .result-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
-    .btn-call { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--green); color: var(--white); text-decoration: none; padding: 16px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .06em; transition: background .2s; }
+    .btn-call { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--green); color: var(--white); text-decoration: none; padding: 16px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .06em; }
     .btn-call:hover { background: var(--greenDark); }
-    .btn-retry { background: transparent; color: var(--blueAcc); border: 1px solid var(--blueAcc); padding: 14px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: .06em; cursor: pointer; transition: background .2s; }
-    .btn-retry:hover { background: rgba(74,122,181,.12); }
+    .btn-retry { background: transparent; color: var(--blueAcc); border: 1px solid var(--blueAcc); padding: 14px 24px; border-radius: var(--r); font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: .06em; cursor: pointer; }
 
-    .error-banner { display: none; background: rgba(196,30,30,.12); border: 1px solid rgba(224,32,32,.4); color: var(--white); padding: 14px 18px; border-radius: var(--r); margin-bottom: 20px; font-size: .94rem; }
+    .error-banner { display: none; background: rgba(196,30,30,.12); border: 1px solid rgba(224,32,32,.4); color: var(--white); padding: 14px 18px; border-radius: var(--r); margin-bottom: 16px; font-size: .94rem; }
     .error-banner.active { display: block; }
 
-    @media (max-width: 540px) {
-      .wrap { padding: 24px 16px 60px; }
-      .card { padding: 22px; }
-      .steps { gap: 8px; }
-      .step { padding: 12px 8px; }
-      .step-num { font-size: 1rem; }
-      .step-tx { font-size: .72rem; letter-spacing: .06em; }
-      .ump { grid-template-columns: 1fr; gap: 8px; }
-      .ump-btn { flex-direction: row; justify-content: flex-start; padding: 14px 18px; }
-      .ph h1 { font-size: 2rem; }
+    @media (max-width: 420px) {
+      .wrap { padding: 20px 14px 60px; }
+      .sec { padding: 16px; }
+      .label-art { flex-basis: 104px; }
+      .label-art svg { width: 104px; }
+      .sec-badge { font-size: .62rem; padding: 3px 7px; }
       .mh-logo span { display: none; }
     }
   </style>
@@ -165,109 +223,175 @@
       <img src="/images/logo.png" alt="Steve's Air Conditioning &amp; Heating" onerror="this.style.display='none'"/>
       <span>Steve's HVAC</span>
     </a>
-    <a href="/" class="mh-back">&larr; Back to Home</a>
+    <a href="tel:9516343233" class="mh-call">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2a15.05 15.05 0 0 1-6.59-6.58l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>
+      Call Steve
+    </a>
   </header>
 
   <main class="wrap">
-    <div class="ph">
-      <div class="eyebrow">Free Photo Review</div>
-      <h1>Have an Issue? <em>Send Steve a Photo or Video.</em></h1>
-      <p>Snap, upload, or record a short video of your AC, heater, water heater, or thermostat. Steve will personally review and get back to you, usually within 1&ndash;2 hours.</p>
-    </div>
-
-    <div class="steps">
-      <div class="step"><div class="step-num">Step 1</div><div class="step-tx">Quick Info</div></div>
-      <div class="step"><div class="step-num">Step 2</div><div class="step-tx">Send Media</div></div>
-      <div class="step"><div class="step-num">Step 3</div><div class="step-tx">Steve Replies</div></div>
+    <div class="ph" id="pageHead">
+      <h1>Show Steve <em>the problem.</em></h1>
+      <p>Snap the unit's label, tell Steve what's happening, and add a photo or video if you can. He looks at every one himself and calls you back, usually within 1&ndash;2 hours.</p>
     </div>
 
     <div class="error-banner" id="errorBanner"></div>
 
     <!-- ─── FORM ─── -->
-    <form class="card" id="diagnoseForm" novalidate>
-      <p class="card-intro">Steve will personally review what you send and get back to you. So we know who to reach out to &mdash;</p>
+    <form id="diagnoseForm" novalidate>
 
-      <div class="field" id="field-name">
-        <label for="customerName">Who should Steve ask for?</label>
-        <input type="text" id="customerName" name="customerName" placeholder="Your first name" autocomplete="given-name" required maxlength="80"/>
-        <span class="field-error">Please add a name so Steve knows who to ask for.</span>
-      </div>
-
-      <div class="field" id="field-phone">
-        <label for="customerPhone">Best number to reach you?</label>
-        <input type="tel" id="customerPhone" name="customerPhone" placeholder="(951) 555-1234" autocomplete="tel" inputmode="tel" required maxlength="20"/>
-        <span class="field-error">Please add a number Steve can call you back at.</span>
-      </div>
-
-      <div class="field" id="field-email">
-        <label for="customerEmail">Email <span class="opt">(optional)</span></label>
-        <input type="email" id="customerEmail" name="customerEmail" placeholder="you@example.com" autocomplete="email" maxlength="120"/>
-      </div>
-
-      <div class="field" id="field-media">
-        <label>Photo or short video of the issue</label>
-        <div class="ump">
-          <label class="ump-btn" for="cameraInput">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
-            Take a Photo
-          </label>
-          <input type="file" id="cameraInput" accept="image/*" capture="environment"/>
-
-          <label class="ump-btn" for="videoInput">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5l4 4v-11l-4 4z"/></svg>
-            Record Video
-          </label>
-          <input type="file" id="videoInput" accept="video/*" capture="environment"/>
-
-          <label class="ump-btn" for="uploadInput">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2zm-7-12-5 5h3v6h4V6h3l-5-5z"/></svg>
-            Upload File
-          </label>
-          <input type="file" id="uploadInput" accept="image/*,video/*"/>
+      <!-- 1. Unit label + what's going on -->
+      <section class="sec" id="sec-issue">
+        <div class="label-sec" id="sec-label">
+        <div class="label-head">
+          <div class="sec-title">Snap the unit's label</div>
+          <div class="sec-badge">Steve's #1 ask</div>
         </div>
-        <span class="field-error">Please add at least one photo or a short video.</span>
 
-        <!-- Photo slots — shown when photos picked -->
-        <div id="photoSlots" style="display: none;">
-          <div class="slots" id="slotsGrid"></div>
-          <div class="slots-meta">
-            <span id="slotsCount">0 of 3 photos</span>
-            <button type="button" class="slots-add" id="slotsAddBtn">+ Add another</button>
+        <div class="label-row">
+          <div class="label-art" aria-hidden="true">
+            <!-- Illustration of a typical equipment label -->
+            <svg viewBox="0 0 140 96" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="138" height="94" rx="6" fill="#E9EDF2" stroke="#D4A843" stroke-width="2"/>
+              <rect x="1" y="1" width="138" height="18" rx="6" fill="#1A3F7A"/>
+              <rect x="1" y="12" width="138" height="7" fill="#1A3F7A"/>
+              <text x="70" y="14" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="#fff">BRAND</text>
+              <text x="8" y="33" font-family="Arial" font-weight="700" font-size="8" fill="#0B1D3A">MODEL NO.</text>
+              <rect x="56" y="26" width="76" height="9" rx="2" fill="#fff" stroke="#C41E1E" stroke-width="1.5"/>
+              <text x="60" y="33" font-family="Courier New" font-weight="700" font-size="7.5" fill="#0B1D3A">4AC13L36P</text>
+              <text x="8" y="48" font-family="Arial" font-weight="700" font-size="8" fill="#0B1D3A">SERIAL NO.</text>
+              <rect x="56" y="41" width="76" height="9" rx="2" fill="#fff" stroke="#C41E1E" stroke-width="1.5"/>
+              <text x="60" y="48" font-family="Courier New" font-weight="700" font-size="7.5" fill="#0B1D3A">1934XA2K7F</text>
+              <rect x="8" y="56" width="124" height="3" rx="1.5" fill="#B8C3D1"/>
+              <rect x="8" y="63" width="96" height="3" rx="1.5" fill="#B8C3D1"/>
+              <rect x="8" y="70" width="110" height="3" rx="1.5" fill="#B8C3D1"/>
+              <g fill="#0B1D3A"><rect x="8" y="78" width="2" height="11"/><rect x="12" y="78" width="1" height="11"/><rect x="15" y="78" width="3" height="11"/><rect x="20" y="78" width="1" height="11"/><rect x="23" y="78" width="2" height="11"/><rect x="27" y="78" width="1" height="11"/><rect x="30" y="78" width="3" height="11"/><rect x="35" y="78" width="1" height="11"/><rect x="38" y="78" width="2" height="11"/><rect x="42" y="78" width="1" height="11"/><rect x="45" y="78" width="2" height="11"/></g>
+            </svg>
           </div>
+          <p class="label-copy">It's the <b>sticker or metal plate with "MODEL" and "SERIAL" numbers</b> on it. It tells Steve exactly what you have and how old it is, so he can show up with the right parts.</p>
         </div>
 
-        <!-- Video preview — shown when video picked -->
-        <div class="vid-prev" id="videoPreview" style="display: none;">
+        <div class="where">
+          <div class="where-h">Where do I find it?</div>
+          <div class="where-tabs" role="tablist">
+            <button type="button" class="where-tab on" data-w="ac">Outside AC unit</button>
+            <button type="button" class="where-tab" data-w="furnace">Furnace / indoor unit</button>
+            <button type="button" class="where-tab" data-w="wh">Water heater</button>
+            <button type="button" class="where-tab" data-w="mini">Mini-split</button>
+          </div>
+          <div class="where-tx on" data-w="ac">On the <b>side or back of the big outdoor unit</b>, usually near where the copper pipes and wires go in. Wipe off any dust so the numbers show.</div>
+          <div class="where-tx" data-w="furnace">In the garage, attic or a closet. Look on the <b>front cover or the side of the cabinet</b>. If the only label is behind a panel you'd need to remove, skip it.</div>
+          <div class="where-tx" data-w="wh">On the <b>front of the tank</b>, usually a big sticker just above the gas control or the bottom access panel.</div>
+          <div class="where-tx" data-w="mini">On the <b>side of the indoor unit</b> on the wall, or on the side of the outdoor unit. Either one helps.</div>
+        </div>
+
+        <label class="big big-label" for="labelInput" id="labelBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+          <span><b>Photo of the Label</b><small>Get close enough to read the numbers</small></span>
+        </label>
+        <input type="file" id="labelInput" accept="image/*"/>
+
+        <div class="label-prev" id="labelPrev">
+          <img id="labelPrevImg" alt="Label photo"/>
+          <div class="label-prev-tx"><b>✓ Label added</b><span>Thanks, this helps Steve a lot.</span></div>
+          <button type="button" class="link-btn danger" id="labelRemove">Remove</button>
+        </div>
+
+        <p class="skip-note" id="labelSkipNote">Can't find it or can't reach it safely? No problem, skip this step. Please don't open up the unit or remove any panels to get to it.</p>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-num">1</div>
+          <div class="sec-title">What's going on?</div>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Not cooling</button>
+          <button type="button" class="chip">Not heating</button>
+          <button type="button" class="chip">Won't turn on</button>
+          <button type="button" class="chip">Strange noise</button>
+          <button type="button" class="chip">Leaking water</button>
+          <button type="button" class="chip">Frozen / ice</button>
+          <button type="button" class="chip">Bad smell</button>
+        </div>
+        <textarea class="issue-tx" id="customerDesc" name="customerDesc" placeholder="Tap one above or type it out, e.g. AC runs but the house won't cool down, started this morning" maxlength="800"></textarea>
+        <p class="sec-error" id="issueError">Tell Steve what's going on, or add a photo or video.</p>
+
+      </section>
+
+      <!-- 2. The problem -->
+      <section class="sec" id="sec-media">
+        <div class="sec-head">
+          <div class="sec-num">2</div>
+          <div class="sec-title">Show Steve the problem</div>
+        </div>
+        <p class="sec-sub"><b>Optional, but it helps.</b> Point at whatever's leaking, frozen, flashing, not turning on, or making noise.</p>
+
+        <label class="big big-media" for="mediaInput" id="mediaBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5l4 4v-11l-4 4z"/></svg>
+          <span><b>Add Photo or Video</b><small>Up to 3 photos, or one video up to 30 seconds</small></span>
+        </label>
+        <input type="file" id="mediaInput" accept="image/*,video/*" multiple/>
+
+        <div class="thumbs" id="thumbs" style="display: none;"></div>
+
+        <div class="vid-prev" id="videoPreview">
           <video id="videoPreviewEl" controls playsinline preload="metadata"></video>
+          <div class="up-bar"><i id="upBar"></i></div>
           <div class="vid-prev-meta">
-            <span id="videoPreviewMeta">video.mp4</span>
-            <button type="button" class="vid-prev-clear" id="videoPreviewClear">Remove</button>
+            <span><span id="videoPreviewMeta">video.mp4</span> · <span class="up-status" id="upStatus">Uploading…</span></span>
+            <button type="button" class="link-btn danger" id="videoPreviewClear">Remove</button>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="customerDesc">What's going on? <span class="opt">(optional but helpful)</span></label>
-        <textarea id="customerDesc" name="customerDesc" placeholder="e.g. AC running but house isn't cooling, started this morning..." maxlength="800"></textarea>
-        <span class="field-hint">Quick description of what you're seeing or hearing.</span>
-      </div>
+        <p class="media-tip" id="mediaTip">Recording a strange noise? Hold the phone close for a few seconds. Video is great for that.</p>
+        <p class="sec-error" id="mediaError"></p>
+      </section>
 
-      <!-- Honeypot -->
-      <div style="position: absolute; left: -9999px;" aria-hidden="true">
-        <label for="website">Website</label>
-        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/>
-      </div>
+      <!-- 3. Contact -->
+      <section class="sec" id="sec-contact">
+        <div class="sec-head">
+          <div class="sec-num">3</div>
+          <div class="sec-title">Who should Steve contact?</div>
+        </div>
 
-      <div class="submit-row">
+        <div class="row2">
+          <div class="field" id="field-name">
+            <label for="customerName">First name</label>
+            <input type="text" id="customerName" name="customerName" placeholder="Jane" autocomplete="given-name" required maxlength="80"/>
+            <span class="field-error">Who should Steve ask for?</span>
+          </div>
+          <div class="field" id="field-phone">
+            <label for="customerPhone">Phone</label>
+            <input type="tel" id="customerPhone" name="customerPhone" placeholder="(951) 555-1234" autocomplete="tel" inputmode="tel" required maxlength="20"/>
+            <span class="field-error">Need a number to call back.</span>
+          </div>
+        </div>
+
+        <details class="more">
+          <summary>+ Add email (optional)</summary>
+          <div class="field">
+            <label for="customerEmail">Email <span class="opt">(optional)</span></label>
+            <input type="email" id="customerEmail" name="customerEmail" placeholder="you@example.com" autocomplete="email" maxlength="120"/>
+          </div>
+        </details>
+
+        <!-- Honeypot -->
+        <div style="position: absolute; left: -9999px;" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/>
+        </div>
+
         <button type="submit" class="btn-submit" id="submitBtn">Send to Steve</button>
-        <p class="privacy-note">Your photos and videos are sent securely and only used to help Steve diagnose your issue.</p>
-      </div>
+        <p class="privacy-note">Private &amp; secure. Only used to help Steve with your issue, and deleted automatically after 2 days.</p>
+      </section>
+
+      <div class="trust"><span><b>★★★★★</b> 612 Google reviews</span><span>NATE-certified</span><span>Serving Murrieta, Temecula &amp; SW Riverside County.</span></div>
     </form>
 
     <!-- ─── LOADING ─── -->
     <div class="card loading-card" id="loadingCard">
       <div class="spinner"></div>
-      <div class="loading-tx" id="loadingTx">Reviewing your photo&hellip;</div>
+      <div class="loading-tx" id="loadingTx">Sending to Steve&hellip;</div>
       <div class="loading-sub" id="loadingSub">Just a few seconds.</div>
       <div class="loading-progress" id="loadingProgress"><div class="loading-progress-bar" id="loadingBar"></div></div>
     </div>
@@ -277,6 +401,10 @@
       <div class="result-icon" id="resultIcon">✓</div>
       <h2 class="result-title" id="resultTitle">Got it!</h2>
       <p class="result-msg" id="resultMsg"></p>
+      <div class="finish" id="finishBox">
+        <div class="finish-tx" id="finishTx">Finishing your video upload. Please keep this page open.</div>
+        <div class="up-bar"><i id="finishBar"></i></div>
+      </div>
       <div class="result-detail" id="resultUnit" style="display: none;">
         <div class="result-detail-label">What we see</div>
         <div class="result-detail-val" id="resultUnitVal"></div>
@@ -296,49 +424,51 @@
     </div>
   </main>
 
-  <!-- Supabase JS for direct upload of video files -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <!-- ─── "Add the label?" nudge ─── -->
+  <div class="nudge-bg" id="nudge" role="dialog" aria-modal="true" aria-labelledby="nudgeTitle">
+    <div class="nudge">
+      <h3 id="nudgeTitle">Quick favor: got the label?</h3>
+      <p>A photo of the unit's label (the sticker with the model &amp; serial numbers) helps Steve bring the right parts on the first trip. It only takes a few seconds.</p>
+      <label class="btn-gold" for="labelInput" id="nudgeAdd">Add Label Photo</label>
+      <button type="button" class="btn-ghost" id="nudgeSkip">Send Without It</button>
+    </div>
+  </div>
 
   <script>
   (() => {
-    // CONFIG — replace with your Supabase project values
-    const SUPABASE_URL = 'https://hbaayjimfkegfcmjjome.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiYWF5amltZmtlZ2ZjbWpqb21lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMDM1NDEsImV4cCI6MjA5MzU3OTU0MX0.6PwwjmQR7XjTHa-XOJFr8lS46H0ZXtp300nNNm_sidg';
-    const STORAGE_BUCKET = 'diagnose-photos';
+    // CONFIG
     const MAX_PHOTOS = 3;
-    const MAX_VIDEO_MB = 25;          // hard ceiling for upload
-    const MAX_VIDEO_SECONDS = 10;     // duration cap
+    const MAX_VIDEO_MB = 150;         // keep in step with MAX_VIDEO_BYTES in api/get-upload-url.js
+    const MAX_VIDEO_SECONDS = 30;     // duration cap
     const PHOTO_RESIZE_MAX = 1280;    // long-edge resize for photos
+    const LABEL_RESIZE_MAX = 1600;    // label gets more pixels so the numbers stay readable
+    const FRAME_RESIZE_MAX = 1024;    // video still frames sent for review
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const $ = id => document.getElementById(id);
 
     // DOM
-    const form = document.getElementById('diagnoseForm');
-    const cameraInput = document.getElementById('cameraInput');
-    const videoInput = document.getElementById('videoInput');
-    const uploadInput = document.getElementById('uploadInput');
-    const photoSlots = document.getElementById('photoSlots');
-    const slotsGrid = document.getElementById('slotsGrid');
-    const slotsCount = document.getElementById('slotsCount');
-    const slotsAddBtn = document.getElementById('slotsAddBtn');
-    const videoPreview = document.getElementById('videoPreview');
-    const videoPreviewEl = document.getElementById('videoPreviewEl');
-    const videoPreviewMeta = document.getElementById('videoPreviewMeta');
-    const videoPreviewClear = document.getElementById('videoPreviewClear');
-    const submitBtn = document.getElementById('submitBtn');
-    const errorBanner = document.getElementById('errorBanner');
-    const loadingCard = document.getElementById('loadingCard');
-    const loadingTx = document.getElementById('loadingTx');
-    const loadingSub = document.getElementById('loadingSub');
-    const loadingProgress = document.getElementById('loadingProgress');
-    const loadingBar = document.getElementById('loadingBar');
-    const resultCard = document.getElementById('resultCard');
+    const form = $('diagnoseForm');
+    const labelInput = $('labelInput');
+    const mediaInput = $('mediaInput');
+    const thumbs = $('thumbs');
+    const videoPreview = $('videoPreview');
+    const videoPreviewEl = $('videoPreviewEl');
+    const submitBtn = $('submitBtn');
+    const errorBanner = $('errorBanner');
+    const loadingCard = $('loadingCard');
+    const resultCard = $('resultCard');
+    const nudge = $('nudge');
 
     // STATE
+    let labelPhoto = null;      // dataUrl
     let mode = null;            // 'photos' | 'video' | null
-    let photos = [];            // array of { dataUrl, name }
+    let photos = [];            // [{ dataUrl }]
     let videoFile = null;       // File
-    let videoFrameDataUrl = null;
+    let videoFrames = [];       // [dataUrl] still frames for review
+    // Background video upload (starts the moment a video is picked)
+    let up = { xhr: null, key: null, status: 'idle', pct: 0, tries: 0, gen: 0 };
+    let leadSent = false;
+    let nudgeShown = false;
 
     // ── Helpers ──────────────────────────────────────────────────────────
     function showError(msg) {
@@ -347,28 +477,27 @@
       errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     function hideError() { errorBanner.classList.remove('active'); }
-    function setFieldError(id) { document.getElementById(id).classList.add('has-error'); }
-    function clearFieldError(id) { document.getElementById(id).classList.remove('has-error'); }
     function validatePhone(s) { const d = s.replace(/\D/g, ''); return d.length >= 10 && d.length <= 15; }
-
-    // ── Photo handling ───────────────────────────────────────────────────
-    function resizeImageToDataUrl(file) {
+    function scaleDims(w, h, max) {
+      if (w > max || h > max) {
+        if (w > h) return [max, Math.round(h * max / w)];
+        return [Math.round(w * max / h), max];
+      }
+      return [w, h];
+    }
+    function canvasDataUrl(source, w, h, max) {
+      const [cw, ch] = scaleDims(w, h, max);
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      c.getContext('2d').drawImage(source, 0, 0, cw, ch);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+    function resizeImage(file, max) {
       return new Promise((resolve, reject) => {
-        const img = new Image();
         const reader = new FileReader();
         reader.onload = e => {
-          img.onload = () => {
-            const MAX = PHOTO_RESIZE_MAX;
-            let w = img.width, h = img.height;
-            if (w > MAX || h > MAX) {
-              if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
-              else { w = Math.round(w * MAX / h); h = MAX; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
-          };
+          const img = new Image();
+          img.onload = () => resolve(canvasDataUrl(img, img.width, img.height, max));
           img.onerror = () => reject(new Error('Image load failed'));
           img.src = e.target.result;
         };
@@ -377,252 +506,363 @@
       });
     }
 
-    async function addPhoto(file) {
-      if (mode === 'video') {
-        showError("You've already added a video. Remove it first if you want to switch to photos.");
-        return;
-      }
-      if (photos.length >= MAX_PHOTOS) {
-        showError(`Max ${MAX_PHOTOS} photos. Remove one to add another.`);
-        return;
-      }
-      if (!file.type.startsWith('image/')) {
-        showError("That doesn't look like an image. Try a JPG or PNG.");
-        return;
-      }
+    // ── Quick-pick chips for "What's going on?" ─────────────────────────
+    document.querySelectorAll('#chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const ta = $('customerDesc');
+        const word = chip.textContent.trim();
+        const parts = ta.value.split(/\s*,\s*/).filter(Boolean);
+        const i = parts.findIndex(p => p.toLowerCase() === word.toLowerCase());
+        if (i >= 0) { parts.splice(i, 1); chip.classList.remove('on'); }
+        else { parts.unshift(word); chip.classList.add('on'); }
+        ta.value = parts.join(', ');
+        $('sec-issue').classList.remove('has-error');
+      });
+    });
+    $('customerDesc').addEventListener('input', () => $('sec-issue').classList.remove('has-error'));
+
+    // Media problems are shown right under the media button, not at the top
+    function mediaMsg(msg) {
+      const el = $('mediaError');
+      el.textContent = msg;
+      $('sec-media').classList.add('has-error');
+      $('sec-media').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearMediaMsg() { $('sec-media').classList.remove('has-error'); }
+
+    // ── "Where is it?" tabs ──────────────────────────────────────────────
+    document.querySelectorAll('.where-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const w = tab.dataset.w;
+        document.querySelectorAll('.where-tab').forEach(t => t.classList.toggle('on', t === tab));
+        document.querySelectorAll('.where-tx').forEach(t => t.classList.toggle('on', t.dataset.w === w));
+      });
+    });
+
+    // ── Label photo ──────────────────────────────────────────────────────
+    labelInput.addEventListener('change', async e => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (!f.type.startsWith('image/')) { showError("The label needs to be a photo. Try a JPG or PNG."); return; }
       try {
-        const dataUrl = await resizeImageToDataUrl(file);
-        photos.push({ dataUrl, name: file.name || 'photo.jpg' });
+        labelPhoto = await resizeImage(f, LABEL_RESIZE_MAX);
+        $('labelPrevImg').src = labelPhoto;
+        $('labelPrev').classList.add('on');
+        $('labelBtn').style.display = 'none';
+        $('labelSkipNote').style.display = 'none';
+        $('sec-media').classList.remove('has-error');
+        hideError();
+        // If they came here from the nudge, send right away
+        if (nudge.classList.contains('on')) { nudge.classList.remove('on'); form.requestSubmit(); }
+      } catch {
+        showError("Couldn't read that photo. Try another.");
+      }
+    });
+    $('labelRemove').addEventListener('click', () => {
+      labelPhoto = null;
+      $('labelPrev').classList.remove('on');
+      $('labelBtn').style.display = '';
+      $('labelSkipNote').style.display = '';
+    });
+
+    // ── Problem photos ───────────────────────────────────────────────────
+    async function addPhoto(file) {
+      if (mode === 'video') { mediaMsg("You've already added a video. Remove it first if you'd rather send photos."); return; }
+      if (photos.length >= MAX_PHOTOS) { mediaMsg(`Up to ${MAX_PHOTOS} photos. Remove one to add another.`); return; }
+      try {
+        const dataUrl = await resizeImage(file, PHOTO_RESIZE_MAX);
+        photos.push({ dataUrl });
         mode = 'photos';
         renderPhotos();
-        clearFieldError('field-media');
+        clearMediaMsg();
         hideError();
-      } catch (err) {
-        showError("Couldn't read that image — try another.");
+      } catch {
+        mediaMsg("Couldn't read that image. Try another.");
       }
     }
-
-    function removePhoto(idx) {
-      photos.splice(idx, 1);
-      if (photos.length === 0) {
-        mode = null;
-        photoSlots.style.display = 'none';
-      } else {
-        renderPhotos();
-      }
+    function removePhoto(i) {
+      photos.splice(i, 1);
+      if (photos.length === 0) mode = null;
+      renderPhotos();
     }
-
     function renderPhotos() {
-      photoSlots.style.display = '';
-      slotsGrid.innerHTML = '';
-      for (let i = 0; i < MAX_PHOTOS; i++) {
-        const slot = document.createElement('div');
-        slot.className = 'slot' + (photos[i] ? ' has-img' : '');
-        if (photos[i]) {
-          const img = document.createElement('img');
-          img.src = photos[i].dataUrl;
-          img.alt = `Photo ${i + 1}`;
-          slot.appendChild(img);
-          const rm = document.createElement('button');
-          rm.type = 'button';
-          rm.className = 'slot-rm';
-          rm.innerHTML = '×';
-          rm.setAttribute('aria-label', `Remove photo ${i + 1}`);
-          rm.onclick = () => removePhoto(i);
-          slot.appendChild(rm);
-        } else {
-          const icon = document.createElement('div');
-          icon.className = 'slot-empty-icon';
-          icon.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
-          slot.appendChild(icon);
-        }
-        slotsGrid.appendChild(slot);
+      thumbs.innerHTML = '';
+      const has = photos.length > 0;
+      thumbs.style.display = has ? '' : 'none';
+      $('mediaBtn').style.display = has ? 'none' : '';
+      photos.forEach((p, i) => {
+        const t = document.createElement('div');
+        t.className = 'thumb';
+        const img = document.createElement('img');
+        img.src = p.dataUrl; img.alt = `Photo ${i + 1}`;
+        const rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'thumb-rm'; rm.textContent = '×';
+        rm.setAttribute('aria-label', `Remove photo ${i + 1}`);
+        rm.onclick = () => removePhoto(i);
+        t.append(img, rm);
+        thumbs.appendChild(t);
+      });
+      if (has && photos.length < MAX_PHOTOS) {
+        const add = document.createElement('label');
+        add.className = 'thumb-add';
+        add.htmlFor = 'mediaInput';
+        add.textContent = '+ Add another';
+        thumbs.appendChild(add);
       }
-      slotsCount.textContent = `${photos.length} of ${MAX_PHOTOS} photo${photos.length === 1 ? '' : 's'}`;
-      slotsAddBtn.disabled = photos.length >= MAX_PHOTOS;
     }
 
-    // ── Video handling ───────────────────────────────────────────────────
+    // ── Video ────────────────────────────────────────────────────────────
+    // iPhones don't decode a video's picture until it has been played, so the
+    // video is accepted (and starts uploading) straight away, and the three
+    // still frames are grabbed afterwards on a best-effort basis.
+    let framesReady = Promise.resolve();
+
+    function waitEvent(el, ev, ms) {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error(ev + ' timeout')), ms);
+        el.addEventListener(ev, () => { clearTimeout(t); resolve(); }, { once: true });
+      });
+    }
+
+    async function captureFrames(url, knownDuration) {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+      document.body.appendChild(v);
+      v.src = url;
+      const out = [];
+      try {
+        if (v.readyState < 1) await waitEvent(v, 'loadedmetadata', 8000);
+        try { await v.play(); v.pause(); } catch {}   // wakes the decoder on iOS
+        const d = knownDuration || (isFinite(v.duration) ? v.duration : 0);
+        const times = d > 2 ? [0.1, d * 0.5, Math.max(0.1, d - 0.5)] : [0.1];
+        for (const t of times) {
+          try { const seeked = waitEvent(v, 'seeked', 4000); v.currentTime = t; await seeked; }
+          catch { continue; }
+          if (!v.videoWidth) continue;
+          const dataUrl = canvasDataUrl(v, v.videoWidth, v.videoHeight, FRAME_RESIZE_MAX);
+          if (dataUrl.length > 2000) out.push(dataUrl);   // skip empty canvases
+        }
+      } catch (err) {
+        console.warn('Frame capture failed', err);
+      } finally {
+        v.removeAttribute('src'); v.load(); v.remove();
+      }
+      return out;
+    }
+
     async function handleVideo(file) {
-      if (mode === 'photos' && photos.length > 0) {
-        showError("You've already added photos. Remove them first if you want to send a video instead.");
-        return;
-      }
-      if (!file.type.startsWith('video/')) {
-        showError("That doesn't look like a video file. Try MP4 or MOV.");
-        return;
-      }
+      if (mode === 'photos' && photos.length > 0) { mediaMsg("You've already added photos. Remove them first if you'd rather send a video."); return; }
       const sizeMB = file.size / 1024 / 1024;
       if (sizeMB > MAX_VIDEO_MB) {
-        showError(`Video is ${sizeMB.toFixed(1)} MB — please keep it under ${MAX_VIDEO_MB} MB.`);
+        mediaMsg(`That video is ${sizeMB.toFixed(0)} MB, which is too big to send. Try a shorter clip, or record in regular (not 4K) quality.`);
         return;
       }
-      // Validate duration + extract first frame via hidden video element
       const url = URL.createObjectURL(file);
-      const v = document.createElement('video');
-      v.preload = 'metadata';
-      v.muted = true;
-      v.playsInline = true;
-      v.src = url;
-      try {
-        await new Promise((resolve, reject) => {
-          v.onloadedmetadata = resolve;
-          v.onerror = () => reject(new Error('Video metadata failed'));
-          setTimeout(() => reject(new Error('Video metadata timeout')), 8000);
-        });
-        if (v.duration && v.duration > MAX_VIDEO_SECONDS + 0.5) {
-          showError(`Could you keep it under ${MAX_VIDEO_SECONDS} seconds? Same shot, just shorter.`);
-          URL.revokeObjectURL(url);
-          return;
-        }
-        // Seek to 0 and grab a frame
-        await new Promise((resolve) => {
-          v.onseeked = resolve;
-          v.currentTime = 0.1; // tiny offset works better than 0 on some browsers
-        });
-        const canvas = document.createElement('canvas');
-        const MAX = 1280;
-        let w = v.videoWidth, h = v.videoHeight;
-        if (w > MAX || h > MAX) {
-          if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
-          else { w = Math.round(w * MAX / h); h = MAX; }
-        }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(v, 0, 0, w, h);
-        videoFrameDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        videoFile = file;
-        mode = 'video';
-        videoPreviewEl.src = url; // keep for preview playback
-        videoPreviewMeta.textContent = `${file.name || 'video'} · ${sizeMB.toFixed(1)} MB`;
-        videoPreview.style.display = '';
-        clearFieldError('field-media');
-        hideError();
-      } catch (err) {
-        showError("Couldn't read that video. Try another file.");
-        URL.revokeObjectURL(url);
-      }
-    }
 
+      // Length check from metadata only (iOS provides this without playing)
+      let d = 0;
+      try {
+        const m = document.createElement('video');
+        m.preload = 'metadata'; m.muted = true; m.src = url;
+        await waitEvent(m, 'loadedmetadata', 8000);
+        d = isFinite(m.duration) ? m.duration : 0;
+        m.removeAttribute('src'); m.load();
+      } catch {}
+      if (d > MAX_VIDEO_SECONDS + 0.5) {
+        mediaMsg(`That video is ${Math.round(d)} seconds. Could you keep it under ${MAX_VIDEO_SECONDS}? Same shot, just shorter.`);
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      videoFile = file;
+      videoFrames = [];
+      mode = 'video';
+      videoPreviewEl.src = url;
+      $('videoPreviewMeta').textContent = `${d ? Math.round(d) + ' sec · ' : ''}${sizeMB.toFixed(1)} MB`;
+      videoPreview.classList.add('on');
+      $('mediaBtn').style.display = 'none';
+      clearMediaMsg();
+      hideError();
+      startUpload();
+
+      const gen = up.gen;
+      framesReady = captureFrames(url, d).then(frames => { if (gen === up.gen) videoFrames = frames; });
+    }
     function clearVideo() {
       if (videoPreviewEl.src) URL.revokeObjectURL(videoPreviewEl.src);
       videoPreviewEl.removeAttribute('src');
-      videoFile = null;
-      videoFrameDataUrl = null;
-      mode = null;
-      videoPreview.style.display = 'none';
+      up.gen++;
+      if (up.xhr) up.xhr.abort();
+      up = { xhr: null, key: null, status: 'idle', pct: 0, tries: 0, gen: up.gen };
+      videoFile = null; videoFrames = [];
+      if (mode === 'video') mode = null;
+      videoPreview.classList.remove('on');
+      $('mediaBtn').style.display = '';
     }
+    $('videoPreviewClear').addEventListener('click', clearVideo);
 
-    // ── Input wiring ─────────────────────────────────────────────────────
-    cameraInput.addEventListener('change', e => { if (e.target.files[0]) addPhoto(e.target.files[0]); e.target.value = ''; });
-    videoInput.addEventListener('change', e => { if (e.target.files[0]) handleVideo(e.target.files[0]); e.target.value = ''; });
-    uploadInput.addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      if (f.type.startsWith('video/')) handleVideo(f);
-      else addPhoto(f);
+    mediaInput.addEventListener('change', async e => {
+      const files = [...e.target.files];
       e.target.value = '';
+      for (const f of files) {
+        if (f.type.startsWith('video/')) { await handleVideo(f); break; }
+        if (f.type.startsWith('image/')) await addPhoto(f);
+        else mediaMsg("That file type isn't supported. Try a photo or a video.");
+      }
     });
-    slotsAddBtn.addEventListener('click', () => uploadInput.click());
-    videoPreviewClear.addEventListener('click', clearVideo);
 
     // ── Phone formatter ──────────────────────────────────────────────────
-    document.getElementById('customerPhone').addEventListener('input', e => {
+    $('customerPhone').addEventListener('input', e => {
       const d = e.target.value.replace(/\D/g, '').slice(0, 10);
       if (d.length >= 7) e.target.value = `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
       else if (d.length >= 4) e.target.value = `(${d.slice(0,3)}) ${d.slice(3)}`;
       else if (d.length > 0) e.target.value = `(${d}`;
     });
 
+    // ── Nudge ────────────────────────────────────────────────────────────
+    $('nudgeSkip').addEventListener('click', () => { nudge.classList.remove('on'); form.requestSubmit(); });
+    nudge.addEventListener('click', e => { if (e.target === nudge) nudge.classList.remove('on'); });
+
     // ── Loading state ────────────────────────────────────────────────────
     function setLoading(text, sub, withProgress) {
-      loadingTx.textContent = text;
-      loadingSub.textContent = sub || 'Just a few seconds.';
-      if (withProgress) {
-        loadingProgress.classList.add('active');
-        loadingBar.style.width = '0%';
-      } else {
-        loadingProgress.classList.remove('active');
+      $('loadingTx').textContent = text;
+      $('loadingSub').textContent = sub || 'Just a few seconds.';
+      $('loadingProgress').classList.toggle('active', !!withProgress);
+      if (withProgress) $('loadingBar').style.width = '0%';
+    }
+    function setProgress(pct) { $('loadingBar').style.width = Math.min(100, Math.max(0, pct)) + '%'; }
+
+    // ── Background video upload (straight to Cloudflare R2) ─────────────
+    function renderUpload() {
+      const st = $('upStatus'), pct = Math.round(up.pct);
+      $('upBar').style.width = pct + '%';
+      $('finishBar').style.width = pct + '%';
+      st.className = 'up-status' + (up.status === 'done' ? ' done' : up.status === 'failed' ? ' fail' : '');
+      st.textContent = up.status === 'done' ? '✓ Uploaded'
+        : up.status === 'failed' ? 'Upload paused, will retry when you send'
+        : `Uploading… ${pct}%`;
+      if (leadSent) {
+        const box = $('finishBox'), tx = $('finishTx');
+        if (up.status === 'done') { box.classList.add('on'); tx.textContent = '✓ Your video is uploaded. Steve has everything.'; }
+        else if (up.status === 'failed') { box.classList.add('on'); tx.textContent = "Your video couldn't finish uploading, but Steve still has your info and still shots from it."; }
+        else { box.classList.add('on'); tx.textContent = `Finishing your video upload (${pct}%). Please keep this page open.`; }
       }
     }
-    function setProgress(pct) { loadingBar.style.width = Math.min(100, Math.max(0, pct)) + '%'; }
 
-    // ── Video upload via signed URL ──────────────────────────────────────
-    async function uploadVideoToSupabase(file) {
-      const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
-      // 1. Get a signed upload URL from the API
-      const urlResp = await fetch('/api/get-upload-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ extension: ext })
-      });
-      if (!urlResp.ok) throw new Error('Could not get upload URL');
-      const { path, token } = await urlResp.json();
-      // 2. Upload to Supabase via the SDK using the signed token
-      const { error } = await sb.storage.from(STORAGE_BUCKET).uploadToSignedUrl(path, token, file, {
-        contentType: file.type || `video/${ext}`,
-        upsert: false
-      });
-      if (error) throw error;
-      return path;
+    async function startUpload() {
+      if (!videoFile) return;
+      const gen = up.gen;
+      up.status = 'uploading'; up.pct = 0; up.tries++;
+      renderUpload();
+      try {
+        if (!up.key) {
+          const ext = ((videoFile.name || '').split('.').pop() || 'mp4').toLowerCase();
+          const r = await fetch('/api/get-upload-url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ extension: ext, size: videoFile.size })
+          });
+          if (!r.ok) throw new Error('upload url ' + r.status);
+          const j = await r.json();
+          if (gen !== up.gen) return;
+          up.key = j.path; up.url = j.uploadUrl;
+        }
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          up.xhr = xhr;
+          xhr.open('PUT', up.url);
+          if (videoFile.type) xhr.setRequestHeader('Content-Type', videoFile.type);
+          xhr.upload.onprogress = e => { if (e.lengthComputable && gen === up.gen) { up.pct = e.loaded / e.total * 100; renderUpload(); } };
+          xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('PUT ' + xhr.status));
+          xhr.onerror = () => reject(new Error('network'));
+          xhr.onabort = () => reject(new Error('aborted'));
+          xhr.send(videoFile);
+        });
+        if (gen !== up.gen) return;
+        up.status = 'done'; up.pct = 100; up.xhr = null;
+      } catch (err) {
+        if (gen !== up.gen) return;          // video was removed; ignore
+        console.error('Video upload failed', err);
+        up.xhr = null;
+        // A signed upload link expires after 15 minutes; get a fresh one on retry
+        if (/PUT 403/.test(String(err))) up.key = null;
+        // Once the lead is sent, keep trying on our own (up to 3 attempts total)
+        if (leadSent && up.tries < 3) { setTimeout(startUpload, 2000); return; }
+        up.status = 'failed';
+      }
+      renderUpload();
     }
+
+    window.addEventListener('beforeunload', e => {
+      if (leadSent && up.status === 'uploading') { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // ── Submit ───────────────────────────────────────────────────────────
     form.addEventListener('submit', async e => {
       e.preventDefault();
       hideError();
-      ['field-name', 'field-phone', 'field-media'].forEach(clearFieldError);
+      ['field-name', 'field-phone'].forEach(id => $(id).classList.remove('has-error'));
+      $('sec-media').classList.remove('has-error');
+      $('sec-issue').classList.remove('has-error');
 
-      const name = document.getElementById('customerName').value.trim();
-      const phone = document.getElementById('customerPhone').value.trim();
-      const email = document.getElementById('customerEmail').value.trim();
-      const description = document.getElementById('customerDesc').value.trim();
-      const honeypot = document.getElementById('website').value;
+      const name = $('customerName').value.trim();
+      const phone = $('customerPhone').value.trim();
+      const email = $('customerEmail').value.trim();
+      const description = $('customerDesc').value.trim();
+      const honeypot = $('website').value;
 
       if (honeypot) { showResult({ status: 'ready', customer_message: "Got it! Steve will reach out shortly." }); return; }
 
+      const hasProblemMedia = (mode === 'photos' && photos.length > 0) || (mode === 'video' && videoFile);
       let valid = true;
-      if (!name) { setFieldError('field-name'); valid = false; }
-      if (!phone || !validatePhone(phone)) { setFieldError('field-phone'); valid = false; }
-      if (mode === null || (mode === 'photos' && photos.length === 0) || (mode === 'video' && !videoFile)) {
-        setFieldError('field-media'); valid = false;
+      if (!name) { $('field-name').classList.add('has-error'); valid = false; }
+      if (!phone || !validatePhone(phone)) { $('field-phone').classList.add('has-error'); valid = false; }
+      // Need at least something to go on: a description, the label, or a photo/video
+      if (!hasProblemMedia && !labelPhoto && !description) { $('sec-issue').classList.add('has-error'); valid = false; }
+      if (!valid) {
+        const first = document.querySelector('.sec.has-error, .field.has-error');
+        if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
       }
-      if (!valid) { showError("A couple of things still need filling in."); return; }
+
+      // Strongly requested, not required: ask once for the label
+      if (!labelPhoto && !nudgeShown) { nudgeShown = true; nudge.classList.add('on'); return; }
 
       submitBtn.disabled = true;
       form.style.display = 'none';
+      $('pageHead').style.display = 'none';
       loadingCard.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const base = {
+        customerName: name,
+        customerPhone: phone,
+        customerEmail: email || null,
+        description: description || null,
+        labelPhotoDataUrl: labelPhoto
+      };
 
       try {
         let body;
         if (mode === 'video') {
-          setLoading('Uploading video…', 'This can take up to 30 seconds.', true);
-          // Fake progress while we upload (Supabase SDK doesn't stream progress)
-          let p = 5; const tick = setInterval(() => { p = Math.min(85, p + 6); setProgress(p); }, 400);
-          let videoPath;
-          try {
-            videoPath = await uploadVideoToSupabase(videoFile);
-          } finally { clearInterval(tick); }
-          setProgress(95);
-          setLoading('Reviewing your video…', 'Just a few seconds.', false);
-          body = {
-            customerName: name,
-            customerPhone: phone,
-            customerEmail: email || null,
-            description: description || null,
-            mediaType: 'video',
-            videoPath,
-            videoFrameDataUrl
-          };
+          setLoading('Sending to Steve…', 'Just a few seconds.', false);
+          // Don't wait for the video: the lead goes now, the upload keeps going.
+          if (up.status === 'failed' || up.status === 'idle') { up.tries = 0; startUpload(); }
+          // Give a fresh upload a moment to get its storage key, and the stills a moment to finish
+          for (let i = 0; i < 30 && !up.key && up.status === 'uploading'; i++) await new Promise(r => setTimeout(r, 200));
+          await Promise.race([framesReady, new Promise(r => setTimeout(r, 6000))]);
+          if (up.key) {
+            body = { ...base, mediaType: 'video', videoPath: up.key, videoUploadComplete: up.status === 'done', videoFrameDataUrls: videoFrames };
+          } else {
+            // Couldn't even start an upload: send whatever stills we have as photos
+            body = { ...base, mediaType: 'photos', photoDataUrls: videoFrames.slice(0, MAX_PHOTOS), videoUploadFailed: true };
+          }
         } else {
-          setLoading('Reviewing your photo' + (photos.length > 1 ? 's' : '') + '…', 'Just a few seconds.', false);
-          body = {
-            customerName: name,
-            customerPhone: phone,
-            customerEmail: email || null,
-            description: description || null,
-            mediaType: 'photos',
-            photoDataUrls: photos.map(p => p.dataUrl)
-          };
+          setLoading('Sending to Steve…', 'Just a few seconds.', false);
+          body = { ...base, mediaType: 'photos', photoDataUrls: (mode === 'photos' ? photos : []).map(p => p.dataUrl) };
         }
 
         const resp = await fetch('/api/diagnose', {
@@ -632,12 +872,18 @@
         });
         if (!resp.ok) throw new Error('Server returned ' + resp.status);
         const result = await resp.json();
+        if (mode === 'video' && body.mediaType === 'video') leadSent = true;
         showResult(result);
+        if (leadSent) {
+          if (up.status === 'failed') { up.tries = 0; startUpload(); }
+          renderUpload();
+        }
       } catch (err) {
         loadingCard.classList.remove('active');
         form.style.display = '';
+        $('pageHead').style.display = '';
         submitBtn.disabled = false;
-        showError("Something went wrong sending your photo. Please try again, or call Steve directly at (951) 634-3233.");
+        showError("Something went wrong sending that. Please try again, or call Steve directly at (951) 634-3233.");
       }
     });
 
@@ -645,68 +891,45 @@
     function showResult(r) {
       loadingCard.classList.remove('active');
       form.style.display = 'none';
+      $('pageHead').style.display = 'none';
       resultCard.classList.add('active');
 
-      const icon = document.getElementById('resultIcon');
-      const title = document.getElementById('resultTitle');
-      const msg = document.getElementById('resultMsg');
-      const unitBox = document.getElementById('resultUnit');
-      const unitVal = document.getElementById('resultUnitVal');
-      const possBox = document.getElementById('resultPoss');
-      const possList = document.getElementById('resultPossList');
-      const defer = document.getElementById('resultDefer');
-      const callBtn = document.getElementById('resultCallBtn');
-      const retryBtn = document.getElementById('resultRetryBtn');
+      const icon = $('resultIcon'), title = $('resultTitle');
+      const unitBox = $('resultUnit'), possBox = $('resultPoss'), possList = $('resultPossList');
+      const defer = $('resultDefer'), callBtn = $('resultCallBtn'), retryBtn = $('resultRetryBtn');
 
-      // Reset
-      unitBox.style.display = 'none';
-      possBox.style.display = 'none';
-      defer.style.display = 'none';
-      callBtn.style.display = 'none';
-      retryBtn.style.display = 'none';
+      unitBox.style.display = 'none'; possBox.style.display = 'none'; defer.style.display = 'none';
+      callBtn.style.display = 'none'; retryBtn.style.display = 'none';
 
       const status = r.status || 'ready';
       const isUrgent = r.estimated_priority === 'urgent';
-      const needsRetry = status === 'needs_better_photo' || status === 'needs_more_info' || status === 'not_relevant' || status === 'inappropriate_content';
+      const needsRetry = ['needs_better_photo', 'needs_more_info', 'not_relevant', 'inappropriate_content'].includes(status);
 
-      if (isUrgent) {
-        icon.className = 'result-icon urgent'; icon.textContent = '!';
-        title.textContent = 'Flagged as Urgent';
-      } else if (needsRetry) {
-        icon.className = 'result-icon retry'; icon.textContent = '?';
-        title.textContent = 'One More Thing';
-      } else {
-        icon.className = 'result-icon ok'; icon.textContent = '✓';
-        title.textContent = "Got it — Steve will be in touch.";
-      }
+      if (isUrgent) { icon.className = 'result-icon urgent'; icon.textContent = '!'; title.textContent = 'Flagged as Urgent'; }
+      else if (needsRetry) { icon.className = 'result-icon retry'; icon.textContent = '?'; title.textContent = 'One More Thing'; }
+      else { icon.className = 'result-icon ok'; icon.textContent = '✓'; title.textContent = "Got it — Steve will be in touch."; }
 
-      msg.textContent = r.customer_message || "Steve will reach out within 1–2 hours.";
+      $('resultMsg').textContent = r.customer_message || "Steve will reach out within 1–2 hours.";
 
-      if (r.unit_identification) {
-        unitBox.style.display = 'block';
-        unitVal.textContent = r.unit_identification;
-      }
+      if (r.unit_identification) { unitBox.style.display = 'block'; $('resultUnitVal').textContent = r.unit_identification; }
       if (Array.isArray(r.possibilities) && r.possibilities.length > 0) {
         possBox.style.display = 'block';
         possList.innerHTML = '';
-        r.possibilities.forEach(p => {
-          const li = document.createElement('li');
-          li.textContent = p;
-          possList.appendChild(li);
-        });
+        r.possibilities.forEach(p => { const li = document.createElement('li'); li.textContent = p; possList.appendChild(li); });
         defer.style.display = 'block';
       }
       if (isUrgent) callBtn.style.display = 'flex';
       if (needsRetry) retryBtn.style.display = 'inline-block';
 
       retryBtn.onclick = () => {
-        photos = []; photoSlots.style.display = 'none';
-        clearVideo();
-        mode = null;
+        leadSent = false; $('finishBox').classList.remove('on');
+        photos = []; renderPhotos();
+        clearVideo(); mode = null;
         resultCard.classList.remove('active');
         form.style.display = '';
+        $('pageHead').style.display = '';
         submitBtn.disabled = false;
-        document.getElementById('field-media').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('sec-media').scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
