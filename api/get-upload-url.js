@@ -1,45 +1,39 @@
 // /api/get-upload-url.js — Vercel serverless function
-// Issues a presigned Supabase upload URL so the client can PUT the video file
-// directly to Storage, bypassing Vercel's 4.5 MB function-body limit. Used
-// only for video; photos are still small enough to ship as base64 in the main
-// /api/diagnose body.
+// Issues a one-time presigned PUT URL so the browser can upload the customer's
+// video straight to Cloudflare R2, bypassing Vercel's 4.5 MB function-body
+// limit. Used only for video; photos still go as base64 in /api/diagnose.
+//
+// The page calls this the moment a video is picked, so the upload runs in the
+// background while the customer fills in their name and number.
 
-import { createClient } from '@supabase/supabase-js';
+import { r2Configured, presignUpload, newVideoKey } from './_r2.js';
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const STORAGE_BUCKET = 'diagnose-photos';
 const ALLOWED_VIDEO_EXT = ['mp4', 'mov', 'webm', 'm4v'];
+const MAX_VIDEO_BYTES = 150 * 1024 * 1024; // keep in step with MAX_VIDEO_MB on the page
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE) {
+  if (!r2Configured()) {
+    console.error('get-upload-url: R2 env vars not set');
     return res.status(500).json({ error: 'Server misconfigured' });
   }
 
-  const { extension } = req.body || {};
+  const { extension, size } = req.body || {};
   const ext = String(extension || '').toLowerCase().replace(/^\./, '');
   if (!ALLOWED_VIDEO_EXT.includes(ext)) {
     return res.status(400).json({ error: 'Unsupported video extension' });
   }
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE);
-
-  const id = `vid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const path = `${new Date().toISOString().slice(0, 10)}/${id}.${ext}`;
-
-  const { data, error } = await supabase.storage
-    .from(STORAGE_BUCKET)
-    .createSignedUploadUrl(path);
-
-  if (error) {
-    console.error('createSignedUploadUrl failed:', error);
-    return res.status(500).json({ error: 'Could not create upload URL' });
+  const bytes = Number(size);
+  if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_VIDEO_BYTES) {
+    return res.status(400).json({ error: 'Video too large' });
   }
 
-  return res.status(200).json({
-    path,
-    token: data.token,
-    signedUrl: data.signedUrl
-  });
+  try {
+    const key = newVideoKey(ext);
+    const uploadUrl = await presignUpload(key);
+    return res.status(200).json({ path: key, uploadUrl });
+  } catch (err) {
+    console.error('get-upload-url: presign failed:', err);
+    return res.status(500).json({ error: 'Could not create upload URL' });
+  }
 }

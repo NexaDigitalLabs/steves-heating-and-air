@@ -108,6 +108,15 @@
     .vid-prev video { width: 100%; max-height: 320px; display: block; background: #000; }
     .vid-prev-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: .84rem; color: var(--muted); }
 
+    .up-status { font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .up-status.done { color: var(--green); }
+    .up-status.fail { color: var(--gold); }
+    .up-bar { height: 4px; background: rgba(74,122,181,.18); }
+    .up-bar i { display: block; height: 100%; width: 0%; background: var(--blueAcc); transition: width .25s; }
+    .finish { display: none; background: var(--dark); border-radius: var(--r); padding: 14px 16px; margin-bottom: 18px; text-align: center; }
+    .finish.on { display: block; }
+    .finish-tx { font-size: .92rem; margin-bottom: 8px; }
+    .finish .up-bar { border-radius: 3px; overflow: hidden; height: 6px; }
     .media-tip { font-size: .82rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
     .sec-error { display: none; color: var(--red2); font-size: .86rem; margin-top: 8px; }
     .sec.has-error .sec-error { display: block; }
@@ -300,8 +309,9 @@
 
         <div class="vid-prev" id="videoPreview">
           <video id="videoPreviewEl" controls playsinline preload="metadata"></video>
+          <div class="up-bar"><i id="upBar"></i></div>
           <div class="vid-prev-meta">
-            <span id="videoPreviewMeta">video.mp4</span>
+            <span><span id="videoPreviewMeta">video.mp4</span> · <span class="up-status" id="upStatus">Uploading…</span></span>
             <button type="button" class="link-btn danger" id="videoPreviewClear">Remove</button>
           </div>
         </div>
@@ -368,6 +378,10 @@
       <div class="result-icon" id="resultIcon">✓</div>
       <h2 class="result-title" id="resultTitle">Got it!</h2>
       <p class="result-msg" id="resultMsg"></p>
+      <div class="finish" id="finishBox">
+        <div class="finish-tx" id="finishTx">Finishing your video upload. Please keep this page open.</div>
+        <div class="up-bar"><i id="finishBar"></i></div>
+      </div>
       <div class="result-detail" id="resultUnit" style="display: none;">
         <div class="result-detail-label">What we see</div>
         <div class="result-detail-val" id="resultUnitVal"></div>
@@ -397,23 +411,16 @@
     </div>
   </div>
 
-  <!-- Supabase JS for direct upload of video files -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-
   <script>
   (() => {
     // CONFIG
-    const SUPABASE_URL = 'https://hbaayjimfkegfcmjjome.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiYWF5amltZmtlZ2ZjbWpqb21lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMDM1NDEsImV4cCI6MjA5MzU3OTU0MX0.6PwwjmQR7XjTHa-XOJFr8lS46H0ZXtp300nNNm_sidg';
-    const STORAGE_BUCKET = 'diagnose-photos';
     const MAX_PHOTOS = 3;
-    const MAX_VIDEO_MB = 150;         // must stay at or under the Supabase bucket / project file-size limit
+    const MAX_VIDEO_MB = 150;         // keep in step with MAX_VIDEO_BYTES in api/get-upload-url.js
     const MAX_VIDEO_SECONDS = 30;     // duration cap
     const PHOTO_RESIZE_MAX = 1280;    // long-edge resize for photos
     const LABEL_RESIZE_MAX = 1600;    // label gets more pixels so the numbers stay readable
     const FRAME_RESIZE_MAX = 1024;    // video still frames sent for review
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const $ = id => document.getElementById(id);
 
     // DOM
@@ -435,6 +442,9 @@
     let photos = [];            // [{ dataUrl }]
     let videoFile = null;       // File
     let videoFrames = [];       // [dataUrl] still frames for review
+    // Background video upload (starts the moment a video is picked)
+    let up = { xhr: null, key: null, status: 'idle', pct: 0, tries: 0, gen: 0 };
+    let leadSent = false;
     let nudgeShown = false;
 
     // ── Helpers ──────────────────────────────────────────────────────────
@@ -598,6 +608,7 @@
         $('videoPreviewMeta').textContent = `${d ? Math.round(d) + ' sec · ' : ''}${sizeMB.toFixed(1)} MB`;
         videoPreview.classList.add('on');
         $('mediaBtn').style.display = 'none';
+        startUpload();
         $('sec-media').classList.remove('has-error');
         hideError();
       } catch {
@@ -608,6 +619,9 @@
     function clearVideo() {
       if (videoPreviewEl.src) URL.revokeObjectURL(videoPreviewEl.src);
       videoPreviewEl.removeAttribute('src');
+      up.gen++;
+      if (up.xhr) up.xhr.abort();
+      up = { xhr: null, key: null, status: 'idle', pct: 0, tries: 0, gen: up.gen };
       videoFile = null; videoFrames = [];
       if (mode === 'video') mode = null;
       videoPreview.classList.remove('on');
@@ -646,23 +660,70 @@
     }
     function setProgress(pct) { $('loadingBar').style.width = Math.min(100, Math.max(0, pct)) + '%'; }
 
-    // ── Video upload via signed URL ──────────────────────────────────────
-    async function uploadVideoToSupabase(file) {
-      const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
-      const urlResp = await fetch('/api/get-upload-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ extension: ext })
-      });
-      if (!urlResp.ok) throw new Error('Could not get upload URL');
-      const { path, token } = await urlResp.json();
-      const { error } = await sb.storage.from(STORAGE_BUCKET).uploadToSignedUrl(path, token, file, {
-        contentType: file.type || `video/${ext}`,
-        upsert: false
-      });
-      if (error) throw error;
-      return path;
+    // ── Background video upload (straight to Cloudflare R2) ─────────────
+    function renderUpload() {
+      const st = $('upStatus'), pct = Math.round(up.pct);
+      $('upBar').style.width = pct + '%';
+      $('finishBar').style.width = pct + '%';
+      st.className = 'up-status' + (up.status === 'done' ? ' done' : up.status === 'failed' ? ' fail' : '');
+      st.textContent = up.status === 'done' ? '✓ Uploaded'
+        : up.status === 'failed' ? 'Upload paused, will retry when you send'
+        : `Uploading… ${pct}%`;
+      if (leadSent) {
+        const box = $('finishBox'), tx = $('finishTx');
+        if (up.status === 'done') { box.classList.add('on'); tx.textContent = '✓ Your video is uploaded. Steve has everything.'; }
+        else if (up.status === 'failed') { box.classList.add('on'); tx.textContent = "Your video couldn't finish uploading, but Steve still has your info and still shots from it."; }
+        else { box.classList.add('on'); tx.textContent = `Finishing your video upload (${pct}%). Please keep this page open.`; }
+      }
     }
+
+    async function startUpload() {
+      if (!videoFile) return;
+      const gen = up.gen;
+      up.status = 'uploading'; up.pct = 0; up.tries++;
+      renderUpload();
+      try {
+        if (!up.key) {
+          const ext = ((videoFile.name || '').split('.').pop() || 'mp4').toLowerCase();
+          const r = await fetch('/api/get-upload-url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ extension: ext, size: videoFile.size })
+          });
+          if (!r.ok) throw new Error('upload url ' + r.status);
+          const j = await r.json();
+          if (gen !== up.gen) return;
+          up.key = j.path; up.url = j.uploadUrl;
+        }
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          up.xhr = xhr;
+          xhr.open('PUT', up.url);
+          if (videoFile.type) xhr.setRequestHeader('Content-Type', videoFile.type);
+          xhr.upload.onprogress = e => { if (e.lengthComputable && gen === up.gen) { up.pct = e.loaded / e.total * 100; renderUpload(); } };
+          xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('PUT ' + xhr.status));
+          xhr.onerror = () => reject(new Error('network'));
+          xhr.onabort = () => reject(new Error('aborted'));
+          xhr.send(videoFile);
+        });
+        if (gen !== up.gen) return;
+        up.status = 'done'; up.pct = 100; up.xhr = null;
+      } catch (err) {
+        if (gen !== up.gen) return;          // video was removed; ignore
+        console.error('Video upload failed', err);
+        up.xhr = null;
+        // A signed upload link expires after 15 minutes; get a fresh one on retry
+        if (/PUT 403/.test(String(err))) up.key = null;
+        // Once the lead is sent, keep trying on our own (up to 3 attempts total)
+        if (leadSent && up.tries < 3) { setTimeout(startUpload, 2000); return; }
+        up.status = 'failed';
+      }
+      renderUpload();
+    }
+
+    window.addEventListener('beforeunload', e => {
+      if (leadSent && up.status === 'uploading') { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // ── Submit ───────────────────────────────────────────────────────────
     form.addEventListener('submit', async e => {
@@ -706,21 +767,15 @@
       try {
         let body;
         if (mode === 'video') {
-          setLoading('Uploading your video…', 'Keep this page open. Bigger videos can take up to a minute.', true);
-          // Estimated progress (the upload SDK doesn't report real progress). Assume ~1 MB/s.
-          const estMs = Math.max(4000, (videoFile.size / 1024 / 1024) * 1000);
-          const started = Date.now();
-          const tick = setInterval(() => setProgress(90 * (1 - Math.exp(-(Date.now() - started) / (estMs / 2)))), 300);
-          let videoPath = null;
-          try { videoPath = await uploadVideoToSupabase(videoFile); }
-          catch (err) { console.error('Video upload failed', err); }
-          finally { clearInterval(tick); }
-          setProgress(100);
           setLoading('Sending to Steve…', 'Just a few seconds.', false);
-          if (videoPath) {
-            body = { ...base, mediaType: 'video', videoPath, videoFrameDataUrls: videoFrames };
+          // Don't wait for the video: the lead goes now, the upload keeps going.
+          if (up.status === 'failed' || up.status === 'idle') { up.tries = 0; startUpload(); }
+          // Give a fresh upload a moment to get its storage key
+          for (let i = 0; i < 30 && !up.key && up.status === 'uploading'; i++) await new Promise(r => setTimeout(r, 200));
+          if (up.key) {
+            body = { ...base, mediaType: 'video', videoPath: up.key, videoUploadComplete: up.status === 'done', videoFrameDataUrls: videoFrames };
           } else {
-            // Upload failed: still get the lead to Steve with still frames from the video
+            // Couldn't even start an upload: send the still frames as photos
             body = { ...base, mediaType: 'photos', photoDataUrls: videoFrames.slice(0, MAX_PHOTOS), videoUploadFailed: true };
           }
         } else {
@@ -734,7 +789,13 @@
           body: JSON.stringify(body)
         });
         if (!resp.ok) throw new Error('Server returned ' + resp.status);
-        showResult(await resp.json());
+        const result = await resp.json();
+        if (mode === 'video' && body.mediaType === 'video') leadSent = true;
+        showResult(result);
+        if (leadSent) {
+          if (up.status === 'failed') { up.tries = 0; startUpload(); }
+          renderUpload();
+        }
       } catch (err) {
         loadingCard.classList.remove('active');
         form.style.display = '';
@@ -779,6 +840,7 @@
       if (needsRetry) retryBtn.style.display = 'inline-block';
 
       retryBtn.onclick = () => {
+        leadSent = false; $('finishBox').classList.remove('on');
         photos = []; renderPhotos();
         clearVideo(); mode = null;
         resultCard.classList.remove('active');

@@ -10,6 +10,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { VIDEO_KEY_RE, R2_PREFIX, r2Configured, presignDownload, deleteObject } from './_r2.js';
 
 // ── Config / env ────────────────────────────────────────────────────────────
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
@@ -135,7 +136,7 @@ function buildLabelSection(labelUrl, label, accent) {
   </div>`;
 }
 
-function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, description, photoUrls, videoUrl, labelUrl, videoUploadFailed, ai, createdAt }) {
+function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, description, photoUrls, videoUrl, videoFrameUrls, videoStillUploading, labelUrl, videoUploadFailed, ai, createdAt }) {
   const isUrgent = ai?.estimated_priority === 'urgent';
   const accent = isUrgent ? '#C41E1E' : '#2255A4';
   const possibilities = (ai?.possibilities || []).map(p => `<li style="margin: 4px 0; color: #333;">${escapeHtml(p)}</li>`).join('');
@@ -151,9 +152,13 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
     mediaSection += `<div style="background: #fdecec; border-left: 3px solid #C41E1E; padding: 10px 14px; border-radius: 0 6px 6px 0; margin-bottom: 12px; font-size: 13px; color: #7a1414;">The customer's video didn't upload (likely a weak connection), so these are still frames taken from it. Call them if you need the full clip.</div>`;
   }
   if (videoUrl) {
+    const stills = (videoFrameUrls || []).map((url, i) => `
+      <a href="${url}" target="_blank" style="display: block; flex: 1; min-width: 0;"><img src="${url}" alt="Still ${i + 1}" style="width: 100%; border-radius: 6px; border: 1px solid #e0e6ed; display: block;"/></a>`).join('');
     mediaSection += `<div style="margin-bottom: 18px;">
-      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">Customer's video <span style="text-transform: none; color: #999; font-weight: normal;">(expires in 48 hours)</span></div>
+      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">Customer's video <span style="text-transform: none; color: #999; font-weight: normal;">(link works for 48 hours)</span></div>
       <a href="${videoUrl}" target="_blank" style="display: inline-block; background: ${accent}; color: #fff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600;">▶ Watch Video</a>
+      ${videoStillUploading ? `<div style="font-size: 12px; color: #8a6d1f; margin-top: 8px;">The video was still uploading when the customer hit Send. If it doesn't play yet, give it a minute and tap again. If it never plays, the customer's connection dropped. The stills below are from the same clip.</div>` : ''}
+      ${stills ? `<div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 8px;">Stills from the video (start, middle, end)</div><div style="display: flex; gap: 8px;">${stills}</div>` : ''}
       <div style="font-size: 12px; color: #888; margin-top: 8px;">Save a copy if you'll need it after 48h.</div>
     </div>`;
   } else if (photoUrls && photoUrls.length > 0) {
@@ -226,7 +231,8 @@ export default async function handler(req, res) {
     customerName, customerPhone, customerEmail, description,
     mediaType,           // 'photos' or 'video'
     photoDataUrls,       // array of base64 photos (mediaType='photos')
-    videoPath,           // pre-uploaded supabase path (mediaType='video')
+    videoPath,           // R2 object key the browser is uploading to (mediaType='video')
+    videoUploadComplete, // false = lead sent while the video was still uploading
     videoFrameDataUrls,  // 1-3 base64 still frames for AI vision (mediaType='video')
     videoFrameDataUrl,   // legacy single frame (older cached pages)
     labelPhotoDataUrl,   // optional photo of the unit's nameplate / rating plate
@@ -249,7 +255,8 @@ export default async function handler(req, res) {
   // Resolve media → upload paths + AI image data
   let photoPaths = [];
   let aiImages = [];
-  let videoStoragePath = null;
+  let videoStoragePath = null;   // R2 key
+  let framePaths = [];           // Supabase paths of the video stills
 
   // Optional label photo — stored first so it's easy to find
   let labelPath = null;
@@ -291,7 +298,8 @@ export default async function handler(req, res) {
   } else {
     // video — already uploaded by client to videoPath; we have first frame for AI
     if (!videoPath || typeof videoPath !== 'string') return res.status(400).json({ error: 'Missing videoPath' });
-    if (!/^\d{4}-\d{2}-\d{2}\/vid_[a-z0-9_]+\.(mp4|mov|webm|m4v)$/.test(videoPath)) return res.status(400).json({ error: 'Invalid videoPath' });
+    if (!VIDEO_KEY_RE.test(videoPath)) return res.status(400).json({ error: 'Invalid videoPath' });
+    if (!r2Configured()) console.error('diagnose: R2 env vars missing; video link will be unavailable');
     const frames = Array.isArray(videoFrameDataUrls) ? videoFrameDataUrls.slice(0, 3) : [videoFrameDataUrl];
     for (const f of frames) {
       const parsedFrame = parseDataUrl(f);
@@ -301,6 +309,15 @@ export default async function handler(req, res) {
     }
     if (aiImages.length === 0) return res.status(400).json({ error: 'Missing video frames' });
     videoStoragePath = videoPath;
+    // Keep the stills too, so Steve sees something even if the video never lands
+    for (let i = 0; i < aiImages.length; i++) {
+      const fr = aiImages[i];
+      const path = `${createdAt.slice(0, 10)}/${submissionId}_frame${i + 1}.jpg`;
+      const { error: upErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, Buffer.from(fr.base64, 'base64'), { contentType: fr.mediaType, upsert: false });
+      if (!upErr) framePaths.push(path);
+    }
   }
 
   // Call Claude vision with all images
@@ -350,10 +367,16 @@ export default async function handler(req, res) {
   // Suppress email + DB write + delete uploaded media. Customer just gets the
   // message and can re-upload. Steve's inbox stays clean.
   if (ai.status === 'inappropriate_content') {
-    const allPaths = [...(labelPath ? [labelPath] : []), ...photoPaths, ...(videoStoragePath ? [videoStoragePath] : [])];
+    const allPaths = [...(labelPath ? [labelPath] : []), ...photoPaths, ...framePaths];
     if (allPaths.length > 0) {
       try { await supabase.storage.from(STORAGE_BUCKET).remove(allPaths); }
       catch (err) { console.error('Failed to delete inappropriate media:', err); }
+    }
+    // If the video is still uploading this finds nothing; the bucket's 2-day
+    // lifecycle rule removes it, and it is never linked anywhere.
+    if (videoStoragePath && r2Configured()) {
+      try { await deleteObject(videoStoragePath); }
+      catch (err) { console.error('Failed to delete inappropriate video:', err); }
     }
     return res.status(200).json({
       status: 'inappropriate_content',
@@ -369,8 +392,9 @@ export default async function handler(req, res) {
     description: description ? description.slice(0, 2000) : null,
     media_type: mediaType,
     // label path is stored with the photos so the cleanup cron deletes it too
-    photo_paths: (labelPath || photoPaths.length > 0) ? [...(labelPath ? [labelPath] : []), ...photoPaths] : null,
-    video_path: videoStoragePath,
+    photo_paths: (labelPath || photoPaths.length > 0 || framePaths.length > 0)
+      ? [...(labelPath ? [labelPath] : []), ...photoPaths, ...framePaths] : null,
+    video_path: videoStoragePath ? R2_PREFIX + videoStoragePath : null,
     ai_output: ai,
     status: 'new',
     notes: null
@@ -398,9 +422,14 @@ export default async function handler(req, res) {
     const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(labelPath, SIGNED_URL_TTL_SECONDS);
     signedLabelUrl = data?.signedUrl || null;
   }
-  if (videoStoragePath) {
-    const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(videoStoragePath, SIGNED_URL_TTL_SECONDS);
-    signedVideoUrl = data?.signedUrl || null;
+  let signedFrameUrls = [];
+  for (const path of framePaths) {
+    const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+    if (data?.signedUrl) signedFrameUrls.push(data.signedUrl);
+  }
+  if (videoStoragePath && r2Configured()) {
+    try { signedVideoUrl = await presignDownload(videoStoragePath, SIGNED_URL_TTL_SECONDS); }
+    catch (err) { console.error('R2 presign GET failed:', err); }
   }
 
   // Email Steve via Resend
@@ -411,7 +440,10 @@ export default async function handler(req, res) {
     const emailSubject = `${subjectPrefix}${customerName} — ${ai.unit_identification || (mediaType === 'video' ? 'video submitted' : 'photo submitted')}${labelBit}`;
     const emailHtml = buildEmailHtml({
       submissionId: dbId, customerName, customerPhone, customerEmail, description,
-      photoUrls: signedPhotoUrls, videoUrl: signedVideoUrl, labelUrl: signedLabelUrl,
+      // no video link (R2 misconfigured) -> show the stills as ordinary photos
+      photoUrls: signedVideoUrl ? signedPhotoUrls : [...signedPhotoUrls, ...signedFrameUrls],
+      videoUrl: signedVideoUrl, labelUrl: signedLabelUrl,
+      videoFrameUrls: signedFrameUrls, videoStillUploading: videoUploadComplete === false,
       videoUploadFailed: !!videoUploadFailed,
       ai, createdAt: dbCreatedAt
     });

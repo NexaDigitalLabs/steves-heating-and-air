@@ -8,6 +8,7 @@
 // that bearer token will be accepted, blocking external callers.
 
 import { createClient } from '@supabase/supabase-js';
+import { R2_PREFIX, r2Configured, deleteObject } from './_r2.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -51,10 +52,22 @@ export default async function handler(req, res) {
   }
 
   // Collect every storage path to delete
+  // Videos stored as "r2:<key>" live in Cloudflare R2; anything else is Supabase
+  const isR2 = p => typeof p === 'string' && p.startsWith(R2_PREFIX);
   const allPaths = oldRows.flatMap(row => [
     ...(Array.isArray(row.photo_paths) ? row.photo_paths : []),
-    row.video_path
+    isR2(row.video_path) ? null : row.video_path
   ].filter(Boolean));
+  const r2Keys = oldRows.map(r => r.video_path).filter(isR2).map(p => p.slice(R2_PREFIX.length));
+
+  // R2 videos (the bucket's lifecycle rule is the backstop if this fails)
+  let videosRemoved = 0;
+  if (r2Keys.length > 0 && r2Configured()) {
+    for (const key of r2Keys) {
+      try { await deleteObject(key); videosRemoved++; }
+      catch (err) { console.error('R2 video delete failed:', key, err); }
+    }
+  }
 
   // Delete storage objects (Supabase accepts batch)
   let mediaRemoved = 0;
@@ -77,10 +90,11 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Delete failed', mediaRemoved });
   }
 
-  console.log(`cleanup: ${oldRows.length} rows, ${mediaRemoved} files, ${orphansRemoved} old files swept`);
+  console.log(`cleanup: ${oldRows.length} rows, ${mediaRemoved} files, ${videosRemoved} R2 videos, ${orphansRemoved} old files swept`);
   return res.status(200).json({
     deleted: oldRows.length,
     mediaRemoved,
+    videosRemoved,
     orphansRemoved,
     cutoff
   });
