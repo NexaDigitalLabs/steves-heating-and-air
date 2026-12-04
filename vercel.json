@@ -5,5 +5,9 @@
       "path": "/api/cleanup-old-submissions",
       "schedule": "0 * * * *"
     }
+  ],
+  "redirects": [
+    { "source": "/blog", "destination": "/", "statusCode": 301 },
+    { "source": "/blog/:path*", "destination": "/", "statusCode": 301 }
   ]
 }

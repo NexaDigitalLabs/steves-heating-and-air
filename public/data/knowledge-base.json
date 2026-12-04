@@ -39,7 +39,6 @@
     "rebates": "/rebates/",
     "services": "/services/",
     "serviceArea": "/service-area/",
-    "blog": "/blog/",
     "about": "/about/"
   },
   "serviceArea": {

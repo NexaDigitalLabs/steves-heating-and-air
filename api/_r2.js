@@ -3,12 +3,12 @@
 //
 // Customer videos for /diagnose live in a private R2 bucket. R2 is plain
 // object storage: no webhooks, no processing, no notifications of any kind.
-// The bucket has a lifecycle rule that deletes objects 2 days after upload,
+// The bucket has a lifecycle rule that deletes objects 7 days after upload (was 2; must be set to 7 in the Cloudflare dashboard),
 // and the hourly cleanup cron also deletes them alongside their DB row.
 //
 // Access is only ever through short-lived presigned URLs:
 //   - PUT  (browser upload)  — expires in 15 minutes
-//   - GET  (Steve's email)   — expires in 48 hours, matching retention
+//   - GET  (Steve's email)   — expires in 7 days, matching retention (7 days is the R2 maximum)
 //
 // aws4fetch does SigV4 signing with fetch + WebCrypto (both built into
 // Node 22), so there is no AWS SDK to bundle.
@@ -61,7 +61,7 @@ export function presignUpload(key) {
   return presign('PUT', key, 15 * 60);
 }
 
-export function presignDownload(key, expiresSeconds = 48 * 60 * 60) {
+export function presignDownload(key, expiresSeconds = 7 * 24 * 60 * 60) {
   return presign('GET', key, Math.min(expiresSeconds, 7 * 24 * 60 * 60));
 }
 

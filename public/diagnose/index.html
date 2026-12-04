@@ -133,6 +133,7 @@
 
     /* Contact fields */
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-zip { max-width: 50%; padding-right: 5px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     .field input, .field textarea { width: 100%; background: var(--dark); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r); padding: 14px; color: var(--white); font-family: inherit; font-size: 1rem; -webkit-appearance: none; appearance: none; }
@@ -216,6 +217,7 @@
   <meta property="og:description" content="Have an issue with your AC or heater? Send Steve a photo or short video and your info — he'll personally review and get back to you."/>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://steves-heating-and-air.vercel.app/diagnose/"/>
+  <script src="/assets/analytics.js" defer></script>
 </head>
 
 <body>
@@ -370,6 +372,12 @@
           </div>
         </div>
 
+        <div class="field field-zip" id="field-zip">
+          <label for="customerZip">ZIP code</label>
+          <input type="text" id="customerZip" name="customerZip" placeholder="92562" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" required maxlength="5"/>
+          <span class="field-error">5-digit ZIP, so Steve knows where you are.</span>
+        </div>
+
         <details class="more">
           <summary>+ Add email (optional)</summary>
           <div class="field">
@@ -385,7 +393,7 @@
         </div>
 
         <button type="submit" class="btn-submit" id="submitBtn">Send to Steve</button>
-        <p class="privacy-note">Private &amp; secure. Only used to help Steve with your issue, and deleted automatically after 2 days.</p>
+        <p class="privacy-note">Private &amp; secure. Only used to help Steve with your issue, and deleted automatically after 7 days.</p>
       </section>
 
       <div class="trust"><span><b>★★★★★</b> 612 Google reviews</span><span>NATE-certified</span><span>Serving Murrieta, Temecula &amp; SW Riverside County.</span></div>
@@ -719,6 +727,10 @@
     });
 
     // ── Phone formatter ──────────────────────────────────────────────────
+    $('customerZip').addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+      $('field-zip').classList.remove('has-error');
+    });
     $('customerPhone').addEventListener('input', e => {
       const d = e.target.value.replace(/\D/g, '').slice(0, 10);
       if (d.length >= 7) e.target.value = `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
@@ -808,13 +820,14 @@
     form.addEventListener('submit', async e => {
       e.preventDefault();
       hideError();
-      ['field-name', 'field-phone'].forEach(id => $(id).classList.remove('has-error'));
+      ['field-name', 'field-phone', 'field-zip'].forEach(id => $(id).classList.remove('has-error'));
       $('sec-media').classList.remove('has-error');
       $('sec-issue').classList.remove('has-error');
 
       const name = $('customerName').value.trim();
       const phone = $('customerPhone').value.trim();
       const email = $('customerEmail').value.trim();
+      const zip = $('customerZip').value.trim();
       const description = $('customerDesc').value.trim();
       const honeypot = $('website').value;
 
@@ -824,6 +837,7 @@
       let valid = true;
       if (!name) { $('field-name').classList.add('has-error'); valid = false; }
       if (!phone || !validatePhone(phone)) { $('field-phone').classList.add('has-error'); valid = false; }
+      if (!/^\d{5}$/.test(zip)) { $('field-zip').classList.add('has-error'); valid = false; }
       // Need at least something to go on: a description, the label, or a photo/video
       if (!hasProblemMedia && !labelPhoto && !description) { $('sec-issue').classList.add('has-error'); valid = false; }
       if (!valid) {
@@ -845,6 +859,7 @@
         customerName: name,
         customerPhone: phone,
         customerEmail: email || null,
+        customerZip: zip,
         description: description || null,
         labelPhotoDataUrl: labelPhoto
       };

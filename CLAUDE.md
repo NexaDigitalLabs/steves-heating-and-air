@@ -62,7 +62,7 @@ Set these in Vercel (Production/Preview/Development) and in `.env.local` for `ve
 | `STEVE_LEADS_EMAIL` | `quote.js`, `diagnose.js` | Inbox that receives leads |
 | `FROM_EMAIL` | `quote.js`, `diagnose.js` | Optional override; defaults to `leads@nexadigitallabs.ai` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `diagnose.js`, `cleanup-old-submissions.js` | Photo storage (incl. label photo + video stills) + submission rows |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | `_r2.js` (used by `get-upload-url.js`, `diagnose.js`, `cleanup-old-submissions.js`) | Customer videos in Cloudflare R2 bucket `steves-diagnose-videos` (account "NexaAgent Social"). Token is Object Read & Write scoped to that bucket only. Bucket has a 2-day lifecycle delete rule and a CORS policy allowing PUT/GET. |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | `_r2.js` (used by `get-upload-url.js`, `diagnose.js`, `cleanup-old-submissions.js`) | Customer videos in Cloudflare R2 bucket `steves-diagnose-videos` (account "NexaAgent Social"). Token is Object Read & Write scoped to that bucket only. Bucket lifecycle delete rule must be 7 days (matches retention) and a CORS policy allowing PUT/GET. |
 | `CRON_SECRET` | `cleanup-old-submissions.js` | Bearer token Vercel cron sends to authorize the hourly cleanup |
 
 After editing env vars in Vercel, redeploy so functions pick them up.
@@ -73,7 +73,7 @@ After editing env vars in Vercel, redeploy so functions pick them up.
 
 Vercel serves `public/` as the site root, so `public/images/logo.png` is reachable at `/images/logo.png` (never `/public/...`).
 
-The site is a **multi-page static site** — each route is its own hand-written `index.html`. Top level: `/`, `/about/`, `/quote/`, `/diagnose/`, `/service-area/`, `/services/`, `/blog/`. Services have subpages (`/services/air-conditioning/`, `/services/furnaces/`, etc.), and city pages have neighborhood subpages (`/murrieta/bear-creek/`, `/temecula/redhawk/`, …). The homepage `public/index.html` is a self-contained file with inline styles; every other page links to the **shared bundle** in `public/assets/`:
+The site is a **multi-page static site** — each route is its own hand-written `index.html`. Top level: `/`, `/about/`, `/quote/`, `/diagnose/`, `/service-area/`, `/services/`, `/refrigerant-guide/`. Services have subpages (`/services/air-conditioning/`, `/services/furnaces/`, etc.), and city pages have neighborhood subpages (`/murrieta/bear-creek/`, `/temecula/redhawk/`, …). The homepage `public/index.html` is a self-contained file with inline styles; every other page links to the **shared bundle** in `public/assets/`:
 
 - `site.css` / `site.js` — shared nav, layout, page chrome for non-homepage pages
 - `chatbot.css` / `chatbot.js` — floating chat widget, auto-injects on `DOMContentLoaded`
@@ -84,7 +84,17 @@ Pages declare context to the chatbot via a `<meta name="page-context" content="t
 
 ### Blog
 
-Blog posts live at `public/blog/<slug>/index.html`. The blog index (`public/blog/index.html`) is regenerated when posts are added — recent commits show a pattern of `blog: publish <title>` followed by `blog: regenerate index (N posts)`. Don't hand-edit the index page in a way that would conflict with regeneration.
+Removed on 2026-12-04 (duplicate AI posts from the old n8n pipeline). `vercel.json` 301-redirects `/blog` and `/blog/*` to `/`. A rebuild that posts real job photos and facts from inside the app (not n8n) is planned; when it returns, remove those redirects.
+
+### Analytics
+
+`public/assets/analytics.js` is loaded on every page. It does nothing until `GA_ID` in that file is set to the GA4 measurement ID. Events: `call_click` (with which button), `photo_click`, `email_click`, `generate_lead` (quote / photo_video / chat).
+
+### Facts that must stay true
+
+- License: CSLB #1031139 (C-20). Shown in every footer, the homepage trust row and the homepage `HVACBusiness` schema.
+- Experience: say "20+ years of HVAC experience". Don't claim the business has served a given city for 20 years, or a founding year, until Steve confirms one.
+- Schema: one `HVACBusiness` entity (`/#business`) on the homepage. Other pages use `Service` blocks whose `provider` is `{"@id": ".../#business"}`; don't add per-page business entities or ratings.
 
 ### Serverless functions (`api/`)
 
@@ -95,7 +105,7 @@ All functions are Vercel Node functions, `"type": "module"` (ESM), Node 22.
 - **`diagnose.js`** — `/diagnose` upload flow. Accepts up to 3 photos (base64 in body) or 1 video (uploaded by the browser straight to Cloudflare R2 via a presigned URL from `get-upload-url.js`, referenced by key; stored in the DB as `r2:<key>`). Also accepts an optional label (nameplate) photo, read into `equipment_label` for Steve's email only. The video upload starts in the background when the customer picks it, and the lead is sent without waiting for it to finish (`videoUploadComplete:false` adds a note to the email); 3 still frames are always stored in Supabase so Steve sees something even if the video never lands. Uses Claude Sonnet (`claude-sonnet-4-6`) vision with a strict JSON schema; the system prompt enforces hedged-language voice rules and explicitly suppresses email + DB writes for `inappropriate_content` status (deletes uploaded files on detection). Persists to `diagnose_submissions` table in Supabase.
 - **`get-upload-url.js`** — Issues a 15-minute presigned R2 `PUT` URL so the browser uploads videos directly to Cloudflare, bypassing Vercel's 4.5 MB function body limit. R2 was chosen over Cloudflare Stream on purpose: Stream sends account-wide webhooks (they'd hit SocialMob's handler, which shares the account); R2 sends no notifications at all.
 - **`_r2.js`** — shared R2 helpers (presign PUT/GET, delete) using `aws4fetch`. Underscore prefix = not a route.
-- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 * * * *` hourly). Deletes `diagnose_submissions` rows older than 48 h plus their storage objects, then sweeps whole day-folders (`YYYY-MM-DD/`) older than the cutoff to catch orphaned uploads (e.g. a video uploaded but never submitted). Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
+- **`cleanup-old-submissions.js`** — Vercel cron (`vercel.json` schedules `0 * * * *` hourly). Deletes `diagnose_submissions` rows older than 7 days plus their storage objects, then sweeps whole day-folders (`YYYY-MM-DD/`) older than the cutoff to catch orphaned uploads (e.g. a video uploaded but never submitted). Auth: requires `Authorization: Bearer ${CRON_SECRET}`; rejects everything else, so external callers can't trigger it.
 
 ### Knowledge base (`public/data/knowledge-base.json`)
 

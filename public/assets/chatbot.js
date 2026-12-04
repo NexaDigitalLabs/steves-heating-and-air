@@ -163,6 +163,7 @@
         cbState.history.push({ role: 'assistant', content: reply });
         if (data.lead && data.lead.name && data.lead.phone) {
           cbAddLeadPill(data.lead);
+          if (window.steveTrack) window.steveTrack('generate_lead', { form: 'chat' });
         }
         if (cbState.history.length > 20) cbState.history = cbState.history.slice(-20);
       }

@@ -1,6 +1,6 @@
 // /api/cleanup-old-submissions.js — Vercel cron endpoint
 // Runs hourly (configured in vercel.json). Deletes diagnose_submissions rows
-// older than 48 hours along with their associated storage objects, then sweeps
+// older than 7 days along with their associated storage objects, then sweeps
 // any leftover files in day-folders older than the cutoff (orphaned uploads).
 //
 // Auth: Vercel cron sends a known secret in the authorization header. Set
@@ -14,7 +14,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const CRON_SECRET = process.env.CRON_SECRET;
 const STORAGE_BUCKET = 'diagnose-photos';
-const RETENTION_HOURS = 48;
+const RETENTION_HOURS = 7 * 24; // 7 days
 
 export default async function handler(req, res) {
   // Auth — Vercel cron passes Authorization: Bearer <CRON_SECRET>
