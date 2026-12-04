@@ -9,6 +9,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { recordLead, pageFromReferer } from './_leads.js';
 
 // ── Load knowledge base once at cold-start ────────────────────────────────
 let KB = null;
@@ -442,6 +443,7 @@ export default async function handler(req, res) {
     if (lead) {
       console.log('[LEAD CAPTURED]', JSON.stringify(lead),
         pageContext ? `from ${pageContext.type}:${pageContext.slug}` : 'from homepage');
+      await recordLead({ source: 'chat', page: pageFromReferer(req), service: lead.topic || null });
     }
 
     return res.status(200).json({

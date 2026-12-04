@@ -2235,6 +2235,7 @@ footer::before {
 .ft-cr-ic { width: 30px; height: 30px; border-radius: 50%; background: rgba(66,133,244,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ft-cr-ic svg { width: 15px; height: 15px; fill: var(--blueAcc); }
 .ft-cr-tx { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--white); line-height: 1.15; }
+.ft-cr-lic { display: block; margin-top: 3px; font-weight: 600; font-size: .72rem; letter-spacing: .06em; color: var(--muted); }
 .ft-acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
 .ft-acc > summary::-webkit-details-marker { display: none; }
 .ft-acc > summary h4 { margin: 0; }

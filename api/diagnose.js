@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { VIDEO_KEY_RE, R2_PREFIX, r2Configured, presignDownload, deleteObject } from './_r2.js';
+import { recordLead, pageFromReferer } from './_leads.js';
 
 // ── Config / env ────────────────────────────────────────────────────────────
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
@@ -22,7 +23,7 @@ const TO_EMAIL = process.env.STEVE_LEADS_EMAIL;
 
 const MODEL = 'claude-sonnet-4-6';
 const STORAGE_BUCKET = 'diagnose-photos';
-const SIGNED_URL_TTL_SECONDS = 48 * 60 * 60; // 48 hours — matches retention
+const SIGNED_URL_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days — matches retention (also the max for R2 presigned links)
 
 // ── System prompt ───────────────────────────────────────────────────────────
 const SYSTEM_PROMPT = `You are a triage assistant for Steve's Air Conditioning & Heating, a residential HVAC contractor serving Murrieta, Temecula, and the surrounding Inland Empire area of California. A customer has uploaded one or more photos (or a few still frames from a short video) and a brief description of an issue. If the message says a photo is the EQUIPMENT LABEL, that image is the unit's nameplate / rating plate (the sticker or metal plate with model and serial numbers). Your job:
@@ -84,9 +85,13 @@ OUTPUT SCHEMA (JSON only, no preamble, no code fences):
     "refrigerant": "e.g. R-410A, R-22, R-454B, if shown, else null",
     "fuel_or_voltage": "Gas type or electrical rating if shown, else null",
     "notes": "Anything else useful from the label for the technician, or null"
-  }
+  },
+  "warranty_note": "One short sentence for Steve about likely manufacturer warranty, or null. See WARRANTY below."
 }
-Set equipment_label to null if no label is visible. If a label is visible but too blurry to read, set readable=false and, when status would otherwise be ready, mention in steve_summary that the label wasn't readable. equipment_label is for Steve only — never repeat model or serial numbers in customer_message.`;
+Set equipment_label to null if no label is visible. If a label is visible but too blurry to read, set readable=false and, when status would otherwise be ready, mention in steve_summary that the label wasn't readable. equipment_label is for Steve only — never repeat model or serial numbers in customer_message.
+
+WARRANTY (Steve only):
+Today's date is given in the message. If you have a manufacture date (from the label or confidently decoded from the serial), work out the unit's age. If it is under 10 years old, set warranty_note to something like: "Likely still under the manufacturer's parts warranty (made June 2025, about 1 year old). Ask for the install date and whether it was registered." Most major brands give 10 years on parts when registered (in California many brands give the full term without registration) and often 5 years if not, so never state that coverage is certain. If it is 10 or more years old, set warranty_note to "Probably past the manufacturer's parts warranty (made <date>)." If there is no manufacture date, set warranty_note to null. Never mention warranty in customer_message.`;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function parseDataUrl(dataUrl) {
@@ -117,8 +122,8 @@ function formatTimestamp(iso) {
   } catch { return iso; }
 }
 
-function buildLabelSection(labelUrl, label, accent) {
-  if (!labelUrl && !label) return '';
+function buildLabelSection(labelUrl, label, accent, warrantyNote) {
+  if (!labelUrl && !label && !warrantyNote) return '';
   const rows = label && label.readable !== false ? [
     ['Brand', label.brand], ['Model #', label.model_number], ['Serial #', label.serial_number],
     ['Made', label.manufacture_date], ['Capacity', label.capacity], ['Refrigerant', label.refrigerant],
@@ -133,10 +138,11 @@ function buildLabelSection(labelUrl, label, accent) {
   return `<div style="border: 1px solid #D4A843; background: #fffaf0; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;">
     <div style="font-size: 12px; color: #8a6d1f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; font-weight: 600;">Unit label</div>
     <div style="display: flex; gap: 14px; align-items: flex-start;">${img}<div style="flex: 1; min-width: 0;">${table}</div></div>
+    ${warrantyNote ? `<div style="margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px solid #2BB673; border-radius: 6px; font-size: 14px; color: #1a1a1a;"><b style="color: #1f8a56;">Warranty:</b> ${escapeHtml(warrantyNote)}</div>` : ''}
   </div>`;
 }
 
-function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, description, photoUrls, videoUrl, videoFrameUrls, videoStillUploading, labelUrl, videoUploadFailed, ai, createdAt }) {
+function buildEmailHtml({ submissionId, customerName, customerPhone, customerEmail, customerZip, description, photoUrls, videoUrl, videoFrameUrls, videoStillUploading, labelUrl, videoUploadFailed, ai, createdAt }) {
   const isUrgent = ai?.estimated_priority === 'urgent';
   const accent = isUrgent ? '#C41E1E' : '#2255A4';
   const possibilities = (ai?.possibilities || []).map(p => `<li style="margin: 4px 0; color: #333;">${escapeHtml(p)}</li>`).join('');
@@ -155,11 +161,11 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
     const stills = (videoFrameUrls || []).map((url, i) => `
       <a href="${url}" target="_blank" style="display: block; flex: 1; min-width: 0;"><img src="${url}" alt="Still ${i + 1}" style="width: 100%; border-radius: 6px; border: 1px solid #e0e6ed; display: block;"/></a>`).join('');
     mediaSection += `<div style="margin-bottom: 18px;">
-      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">Customer's video <span style="text-transform: none; color: #999; font-weight: normal;">(link works for 48 hours)</span></div>
+      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">Customer's video <span style="text-transform: none; color: #999; font-weight: normal;">(link works for 7 days)</span></div>
       <a href="${videoUrl}" target="_blank" style="display: inline-block; background: ${accent}; color: #fff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600;">▶ Watch Video</a>
       ${videoStillUploading ? `<div style="font-size: 12px; color: #8a6d1f; margin-top: 8px;">The video was still uploading when the customer hit Send. If it doesn't play yet, give it a minute and tap again. If it never plays, the customer's connection dropped. The stills below are from the same clip.</div>` : ''}
       ${stills ? `<div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 8px;">Stills from the video (start, middle, end)</div><div style="display: flex; gap: 8px;">${stills}</div>` : ''}
-      <div style="font-size: 12px; color: #888; margin-top: 8px;">Save a copy if you'll need it after 48h.</div>
+      <div style="font-size: 12px; color: #888; margin-top: 8px;">Save a copy if you'll need it after 7 days.</div>
     </div>`;
   } else if (photoUrls && photoUrls.length > 0) {
     const imgs = photoUrls.map((url, i) => `
@@ -167,9 +173,9 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
     `).join('');
     const photoCount = photoUrls.length;
     mediaSection += `<div style="margin-bottom: 18px;">
-      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">${photoCount} photo${photoCount > 1 ? 's' : ''} <span style="text-transform: none; color: #999; font-weight: normal;">(expire in 48 hours)</span></div>
+      <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px;">${photoCount} photo${photoCount > 1 ? 's' : ''} <span style="text-transform: none; color: #999; font-weight: normal;">(expire in 7 days)</span></div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">${imgs}</div>
-      <div style="font-size: 12px; color: #888; margin-top: 6px;">Tap any photo to view full size. Save copies if you'll need them after 48h.</div>
+      <div style="font-size: 12px; color: #888; margin-top: 6px;">Tap any photo to view full size. Save copies if you'll need them after 7 days.</div>
     </div>`;
   }
 
@@ -185,6 +191,7 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
         <tr><td style="padding: 6px 0; color: #666; width: 90px; font-size: 14px;">Phone</td><td style="padding: 6px 0;"><a href="${phoneHref}" style="color: ${accent}; text-decoration: none; font-weight: 600; font-size: 16px;">${escapeHtml(customerPhone)}</a></td></tr>
         ${customerEmail ? `<tr><td style="padding: 6px 0; color: #666; font-size: 14px;">Email</td><td style="padding: 6px 0;"><a href="${emailHref}" style="color: ${accent}; text-decoration: none;">${escapeHtml(customerEmail)}</a></td></tr>` : ''}
+        ${customerZip ? `<tr><td style="padding: 6px 0; color: #666; font-size: 14px;">ZIP</td><td style="padding: 6px 0;"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(customerZip)}" style="color: ${accent}; text-decoration: none; font-weight: 600;">${escapeHtml(customerZip)}</a></td></tr>` : ''}
         <tr><td style="padding: 6px 0; color: #666; font-size: 14px;">Submitted</td><td style="padding: 6px 0; color: #333; font-size: 14px;">${escapeHtml(formatTimestamp(createdAt))}</td></tr>
         <tr><td style="padding: 6px 0; color: #666; font-size: 14px;">Status</td><td style="padding: 6px 0;"><span style="display: inline-block; background: ${ai?.status === 'ready' ? '#2BB673' : '#D4A843'}; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 12px;">${escapeHtml((ai?.status || 'received').toUpperCase().replace(/_/g, ' '))}</span></td></tr>
       </table>
@@ -192,7 +199,7 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
         <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;">Customer's description</div>
         <div style="color: #1a1a1a;">${escapeHtml(description)}</div>
       </div>` : ''}
-      ${buildLabelSection(labelUrl, ai?.equipment_label, accent)}
+      ${buildLabelSection(labelUrl, ai?.equipment_label, accent, typeof ai?.warranty_note === 'string' ? ai.warranty_note : null)}
       ${mediaSection}
       ${ai?.unit_identification ? `<div style="margin-bottom: 14px;">
         <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px;">Unit identification</div>
@@ -203,8 +210,9 @@ function buildEmailHtml({ submissionId, customerName, customerPhone, customerEma
         <ul style="padding-left: 20px; margin: 0;">${possibilities}</ul>
       </div>` : ''}
       ${ai?.steve_summary ? `<div style="background: #fff8e6; border-left: 3px solid #D4A843; padding: 12px 16px; border-radius: 0 6px 6px 0; margin-bottom: 18px;">
-        <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;">Steve's notes</div>
+        <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px;">AI Notes for Steve</div>
         <div style="color: #1a1a1a; line-height: 1.55;">${escapeHtml(ai.steve_summary)}</div>
+        <div style="font-size: 11px; color: #999; margin-top: 6px;">Written automatically from the customer's photos and description. Not reviewed by a person.</div>
       </div>` : ''}
       <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #e0e6ed; text-align: center;">
         <a href="${phoneHref}" style="display: inline-block; background: #2BB673; color: #fff; padding: 12px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px;">📞 Call ${escapeHtml(customerName.split(' ')[0])} Now</a>
@@ -229,6 +237,7 @@ export default async function handler(req, res) {
 
   const {
     customerName, customerPhone, customerEmail, description,
+    customerZip,         // 5-digit ZIP (optional for older cached pages)
     mediaType,           // 'photos' or 'video'
     photoDataUrls,       // array of base64 photos (mediaType='photos')
     videoPath,           // R2 object key the browser is uploading to (mediaType='video')
@@ -244,6 +253,7 @@ export default async function handler(req, res) {
   const phoneDigits = String(customerPhone).replace(/\D/g, '');
   if (phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ error: 'Invalid phone' });
   if (!['photos', 'video'].includes(mediaType)) return res.status(400).json({ error: 'Invalid mediaType' });
+  const zip = /^\d{5}$/.test(String(customerZip || '').trim()) ? String(customerZip).trim() : null;
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE);
   const anthropic = new Anthropic({ apiKey: ANTHROPIC_KEY });
@@ -350,7 +360,9 @@ export default async function handler(req, res) {
         : videoUploadFailed ? 'Still frames from a video the customer recorded:' : 'Photos of the problem:';
       imageBlocks.push({ type: 'text', text: what }, ...aiImages.map(toBlock));
     }
-    const userText = description ? `Customer description: ${description}` : `Customer description: (none provided)`;
+    const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'long', day: 'numeric' });
+    const userText = `Today's date: ${today}
+` + (description ? `Customer description: ${description}` : `Customer description: (none provided)`);
     const aiResponse = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 1500,
@@ -388,7 +400,7 @@ export default async function handler(req, res) {
       try { await supabase.storage.from(STORAGE_BUCKET).remove(allPaths); }
       catch (err) { console.error('Failed to delete inappropriate media:', err); }
     }
-    // If the video is still uploading this finds nothing; the bucket's 2-day
+    // If the video is still uploading this finds nothing; the bucket's 7-day
     // lifecycle rule removes it, and it is never linked anywhere.
     if (videoStoragePath && r2Configured()) {
       try { await deleteObject(videoStoragePath); }
@@ -411,7 +423,8 @@ export default async function handler(req, res) {
     photo_paths: (labelPath || photoPaths.length > 0 || framePaths.length > 0)
       ? [...(labelPath ? [labelPath] : []), ...photoPaths, ...framePaths] : null,
     video_path: videoStoragePath ? R2_PREFIX + videoStoragePath : null,
-    ai_output: ai,
+    // ZIP rides inside ai_output (jsonb) so no table change is needed
+    ai_output: { ...ai, customer_zip: zip },
     status: 'new',
     notes: null
   };
@@ -453,9 +466,9 @@ export default async function handler(req, res) {
     const subjectPrefix = ai.estimated_priority === 'urgent' ? '[URGENT] ' : '[NEW LEAD] ';
     const lbl = ai.equipment_label;
     const labelBit = lbl && lbl.readable !== false && (lbl.brand || lbl.model_number) ? ` [${[lbl.brand, lbl.model_number].filter(Boolean).join(' ')}]` : '';
-    const emailSubject = `${subjectPrefix}${customerName} — ${ai.unit_identification || (mediaType === 'video' ? 'video submitted' : 'photo submitted')}${labelBit}`;
+    const emailSubject = `${subjectPrefix}${customerName}${zip ? ` (${zip})` : ''} — ${ai.unit_identification || (mediaType === 'video' ? 'video submitted' : 'photo submitted')}${labelBit}`;
     const emailHtml = buildEmailHtml({
-      submissionId: dbId, customerName, customerPhone, customerEmail, description,
+      submissionId: dbId, customerName, customerPhone, customerEmail, customerZip: zip, description,
       // no video link (R2 misconfigured) -> show the stills as ordinary photos
       photoUrls: signedVideoUrl ? signedPhotoUrls : [...signedPhotoUrls, ...signedFrameUrls],
       videoUrl: signedVideoUrl, labelUrl: signedLabelUrl,
@@ -473,6 +486,19 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('Resend send failed:', err);
   }
+
+  const lbl = ai.equipment_label;
+  await recordLead({
+    source: 'photo_video', page: pageFromReferer(req), zip,
+    service: ai.unit_identification || null,
+    urgency: ai.estimated_priority === 'urgent' ? 'urgent' : 'standard',
+    details: {
+      media_type: mediaType,
+      label_photo: !!labelPath,
+      brand: lbl && lbl.readable !== false ? (lbl.brand || null) : null,
+      status: ai.status
+    }
+  });
 
   return res.status(200).json({
     status: ai.status,
