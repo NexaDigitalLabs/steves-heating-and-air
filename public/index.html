@@ -442,50 +442,14 @@
     .fade-stage { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s ease; }
     .fade-stage.shown { opacity: 1; transform: none; }
 
-    /* Trust bar */
-    .tbar {
-      background: var(--dark);
-      border-bottom: 1px solid rgba(255,255,255,.04);
-      padding: 36px 40px;
-    }
-    .tbar-in { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
-    .tbi {
-      display: flex; align-items: flex-start; gap: 16px;
-      padding: 22px 24px;
-      background: rgba(255,255,255,.025);
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 10px;
-      transition: border-color .25s ease, background .25s ease, transform .25s ease;
-    }
-    .tbi:hover {
-      border-color: rgba(196,30,30,.35);
-      background: rgba(255,255,255,.04);
-      transform: translateY(-2px);
-    }
-    .tbi-ic {
-      width: 52px; height: 52px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--navy3) 0%, var(--dark) 100%);
-      border: 1px solid rgba(255,255,255,.08);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem; flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(0,0,0,.3);
-    }
-    .tbi-tx { flex: 1; min-width: 0; }
-    .tbi-tx strong {
-      display: block;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase;
-      color: var(--white);
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-    .tbi-tx span {
-      font-size: .82rem;
-      color: var(--muted);
-      letter-spacing: .02em;
-      line-height: 1.4;
-    }
-
+    /* Trust row */
+    .trow { background: var(--dark); padding: 28px 40px; position: relative; }
+    .trow::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent 0%, var(--red) 50%, transparent 100%); }
+    .trow-g { list-style: none; margin: 0 auto; padding: 0; max-width: 1200px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; overflow: hidden; }
+    .trow-it { display: flex; align-items: center; gap: 12px; padding: 18px 16px; background: var(--dark); }
+    .trow-ic { width: 36px; height: 36px; border-radius: 50%; background: rgba(66,133,244,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .trow-ic svg { width: 18px; height: 18px; fill: var(--blueAcc); }
+    .trow-tx { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; color: var(--white); line-height: 1.15; }
     /* ═══════════════════════════════════════════════════════════════════
        VALUE PROP STRIP + CREDENTIAL BADGES
        ═══════════════════════════════════════════════════════════════════ */
@@ -709,12 +673,6 @@
     .hsc2-lk { font-family: 'Bebas Neue', sans-serif; font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; color: var(--sky); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: gap .2s, color .2s; }
     .hsc2:hover .hsc2-lk { gap: 10px; color: var(--white); }
 
-    /* Brands marquee */
-    .bband { background: var(--navy); border-top: 1px solid rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.05); padding: 22px 0; overflow: hidden; }
-    .btrack { display: flex; gap: 56px; animation: tick 24s linear infinite; width: max-content; }
-    @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .bpill { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: .78rem; letter-spacing: .25em; text-transform: uppercase; color: rgba(255,255,255,.28); white-space: nowrap; display: flex; align-items: center; gap: 16px; }
-    .bpill::after { content: '◆'; font-size: .4rem; color: var(--blue2); }
 
     /* Why us */
     .hwhy { background: var(--mid); padding: 64px 0; }
@@ -839,16 +797,9 @@
        ═══════════════════════════════════════════════════════════════════ */
     .hpc { background: var(--mid); padding: 80px 0; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); position: relative; overflow: hidden; }
     .hpc::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, rgba(74,122,181,.06) 0%, transparent 55%); pointer-events: none; }
-    .hpc-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 40px; }
-    .hpc-copy .section-h2 { margin: 0 0 18px; }
-    .hpc-sub { color: rgba(255,255,255,.78); font-size: 1.05rem; line-height: 1.7; margin-bottom: 32px; max-width: 520px; }
-    .hpc-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
-    .hpc-step { display: flex; align-items: flex-start; gap: 20px; background: var(--dark); border: 1px solid rgba(255,255,255,.06); border-radius: var(--r-lg); padding: 22px 24px; transition: border-color .3s, transform .3s; }
-    .hpc-step:hover { border-color: rgba(74,122,181,.25); transform: translateX(4px); }
-    .hpc-step-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; line-height: 1; color: var(--blueAcc); flex-shrink: 0; min-width: 70px; letter-spacing: .04em; }
-    .hpc-step-tx { display: flex; flex-direction: column; gap: 4px; }
-    .hpc-step-tx strong { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.4rem; letter-spacing: .06em; color: var(--white); line-height: 1; }
-    .hpc-step-tx span { font-size: .92rem; color: rgba(255,255,255,.72); line-height: 1.5; }
+    .hpc-in { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 0 40px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .hpc-in .section-h2 { margin: 0 0 14px; }
+    .hpc-sub { color: rgba(255,255,255,.78); font-size: 1.05rem; line-height: 1.65; margin: 0 0 28px; }
 
     .cband {
       background: var(--dark);
@@ -1602,6 +1553,7 @@
       #hero { min-height: 75vh; }
       .h-content { padding: 24px 30px 60px; }
       .hsg { grid-template-columns: repeat(2, 1fr); }
+      .trow-g { grid-template-columns: repeat(3, 1fr); }
       .ilf-in { grid-template-columns: 1fr; gap: 24px; text-align: center; }
       .ilf-form { grid-template-columns: 1fr 1fr; }
       .ilf-form .ilf-sub { grid-column: 1 / -1; }
@@ -1632,9 +1584,12 @@
       .h-trust { gap: 24px; padding-top: 28px; }
       .ht-val { font-size: 2.1rem; }
       .h-content .vps-words { margin-top: 32px; margin-bottom: 0; }
-      .tbar { padding: 24px 20px; }
-      .tbar-in { grid-template-columns: 1fr; gap: 12px; }
-      .tbi { border-right: none; padding: 18px 20px; }
+      .trow { padding: 22px 16px; }
+      .trow-g { grid-template-columns: 1fr 1fr; }
+      .trow-it { padding: 14px 12px; gap: 10px; }
+      .trow-ic { width: 32px; height: 32px; }
+      .trow-ic svg { width: 16px; height: 16px; }
+      .trow-tx { font-size: .82rem; }
       .vps { padding: 18px 20px; }
       .vps-in { flex-direction: column; gap: 18px; align-items: center; }
       .vps-words { font-size: 1.5rem; gap: 18px; flex-wrap: wrap; justify-content: center; width: 100%; }
@@ -1648,7 +1603,13 @@
       .ilf-pitch { text-align: center; }
       .ilf-form { grid-template-columns: 1fr; gap: 10px; }
       .ilf-sub { padding: 16px; }
-      .hsg { grid-template-columns: 1fr; }
+      .hsg { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .hsc2-top { height: 104px; }
+      .hsc2-bd { padding: 12px 12px 14px; }
+      .hsc2-bd h3 { font-size: .9rem; line-height: 1.2; margin: 0; }
+      .hsc2-bd p, .hsc2-lk { display: none; }
+      .hsc2:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .hsc2:hover { transform: none; }
       .why-g { grid-template-columns: 1fr; }
       .why-vis { display: none; }
       .rev-intro { grid-template-columns: 1fr; }
@@ -1703,9 +1664,7 @@
       .ph-in p { font-size: .82rem; }
       .cband { padding: 60px 20px; }
       .hpc { padding: 60px 0; }
-      .hpc-grid { grid-template-columns: 1fr; gap: 40px; padding: 0 20px; }
-      .hpc-step { padding: 18px 20px; gap: 16px; }
-      .hpc-step-num { font-size: 1.15rem; min-width: 60px; }
+      .hpc-in { padding: 0 20px; }
       .rv-hs { grid-template-columns: 1fr; }
       .hsv-hd { grid-template-columns: 1fr; }
       #chatbot-window { width: calc(100vw - 32px); right: 16px; bottom: 90px; height: 70vh; }
@@ -1969,7 +1928,6 @@
     </li>
     <li><a href="/about/">About Us</a></li>
     <li><a href="/reviews/">Reviews</a></li><li><a href="/our-work/">Our Work</a></li>
-    <li><a href="/blog/">Blog</a></li>
     <li><a href="/service-area/">Service Area</a></li>
     <li><a href="/rebates/">Rebates</a></li>
     <li><a href="/contact/">Contact</a></li>
@@ -2027,38 +1985,17 @@
     </div>
   </section>
 
-  <!-- Value prop strip + credential badges -->
-  <div class="vps">
-    <div class="vps-in">
-      <div class="vps-badges">
-        <div class="vps-bd">
-          <div class="vps-bd-ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3zm-1 14L7 12l1.4-1.4 2.6 2.6 5.6-5.6L18 9l-7 7z"/></svg>
-          </div>
-          <div class="vps-bd-tx">NATE-Certified<span>Industry Standard</span></div>
-        </div>
-        <div class="vps-bd">
-          <div class="vps-bd-ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm0 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14c-2 0-4.6-1.5-6-3.5.1-1.9 4-3 6-3s5.9 1.1 6 3c-1.4 2-4 3.5-6 3.5z"/></svg>
-          </div>
-          <div class="vps-bd-tx">Licensed, Bonded &amp; Insured<span>Full Coverage</span></div>
-        </div>
-        <div class="vps-bd">
-          <div class="vps-bd-ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>
-          </div>
-          <div class="vps-bd-tx">5★ Rated on Google<span>612+ Reviews</span></div>
-        </div>
-      </div>
-    </div>
+  <!-- Trust row: credentials + promises in one calm grid -->
+  <div class="trow">
+    <ul class="trow-g">
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3zm-1 14L7 12l1.4-1.4 2.6 2.6 5.6-5.6L18 9l-7 7z"/></svg></span><span class="trow-tx">NATE-Certified</span></li>
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm0 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14c-2 0-4.6-1.5-6-3.5.1-1.9 4-3 6-3s5.9 1.1 6 3c-1.4 2-4 3.5-6 3.5z"/></svg></span><span class="trow-tx">Licensed, Bonded &amp; Insured</span></li>
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.2C14.4 1.8 13.3 1 12 1s-2.4.8-2.8 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 14-4-4 1.4-1.4 2.6 2.6 6.6-6.6L18 9l-8 8z"/></svg></span><span class="trow-tx">Free Estimates</span></li>
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span><span class="trow-tx">Same-Day Service</span></li>
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6l-9-9C12 2.2 11.5 2 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.6-1.4zM5.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></span><span class="trow-tx">Upfront Pricing</span></li>
+      <li class="trow-it"><span class="trow-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></span><span class="trow-tx">American-Owned</span></li>
+    </ul>
   </div>
-
-  <div class="tbar"><div class="tbar-in">
-    <div class="tbi fi"><div class="tbi-ic">📋</div><div class="tbi-tx"><strong>Free Estimates</strong><span>No-obligation honest quotes</span></div></div>
-    <div class="tbi fi"><div class="tbi-ic">⚡</div><div class="tbi-tx"><strong>Same-Day Service</strong><span>Emergency response when needed</span></div></div>
-    <div class="tbi fi"><div class="tbi-ic">💬</div><div class="tbi-tx"><strong>Honest Upfront Pricing</strong><span>No hidden fees, ever</span></div></div>
-    <div class="tbi fi"><div class="tbi-ic">🇺🇸</div><div class="tbi-tx"><strong>American-Owned & Operated</strong><span>Proudly local since day one</span></div></div>
-  </div></div>
 
   <!-- Inline lead capture form -->
   <div class="ilf-wrap" id="contact">
@@ -2114,10 +2051,6 @@
     </div>
   </div></section>
 
-  <div class="bband"><div class="btrack">
-    <span class="bpill">Carrier</span><span class="bpill">Lennox</span><span class="bpill">Trane</span><span class="bpill">York</span><span class="bpill">Rheem</span><span class="bpill">Goodman</span><span class="bpill">Daikin</span><span class="bpill">American Standard</span><span class="bpill">Bryant</span><span class="bpill">Amana</span>
-    <span class="bpill">Carrier</span><span class="bpill">Lennox</span><span class="bpill">Trane</span><span class="bpill">York</span><span class="bpill">Rheem</span><span class="bpill">Goodman</span><span class="bpill">Daikin</span><span class="bpill">American Standard</span><span class="bpill">Bryant</span><span class="bpill">Amana</span>
-  </div></div>
 
   <section class="hrev" id="reviews"><div class="container">
     <div class="rev-intro fi">
@@ -2288,38 +2221,16 @@
     </div>
   </section>
 
-  <!-- HOMEPAGE PHOTO CHECK TEASER — placeholder for /diagnose feature -->
+  <!-- Photo review: one button, same style as the hero -->
   <section class="hpc" aria-labelledby="hpc-heading">
-    <div class="hpc-grid">
-      <div class="hpc-copy fi">
-        <div class="eyebrow">Free Photo Review</div>
-        <h2 id="hpc-heading" class="section-h2">Not Sure What's Wrong? <em>Send Steve a Photo or Video.</em></h2>
-        <p class="hpc-sub">Got a problem? Send Steve a photo with your info &mdash; he&rsquo;ll get back to you personally.</p>
-        <a href="/diagnose/" class="btn btn-red btn-lg">Send a Photo</a>
-      </div>
-      <ol class="hpc-steps fi">
-        <li class="hpc-step">
-          <div class="hpc-step-num">Step 1</div>
-          <div class="hpc-step-tx">
-            <strong>Snap</strong>
-            <span>Take a photo or short video of your unit, the issue, or both.</span>
-          </div>
-        </li>
-        <li class="hpc-step">
-          <div class="hpc-step-num">Step 2</div>
-          <div class="hpc-step-tx">
-            <strong>Send</strong>
-            <span>Add a quick description of what's happening.</span>
-          </div>
-        </li>
-        <li class="hpc-step">
-          <div class="hpc-step-num">Step 3</div>
-          <div class="hpc-step-tx">
-            <strong>Steve Replies</strong>
-            <span>Personal email back, usually within 1&ndash;2 hours.</span>
-          </div>
-        </li>
-      </ol>
+    <div class="hpc-in fi">
+      <div class="eyebrow">Free Photo Review</div>
+      <h2 id="hpc-heading" class="section-h2">Not Sure What&rsquo;s <em>Wrong?</em></h2>
+      <p class="hpc-sub">Snap a photo or short video of the problem. Steve looks at it himself and gets back to you as quickly as possible.</p>
+      <a href="/diagnose/" class="ha-btn ha-btn-pic">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+        <span class="ha-btn-tx">Send a Pic or Video<small>of the problem</small></span>
+      </a>
     </div>
   </section>
 
@@ -2418,7 +2329,6 @@
       <ul>
         <li><a href="/about/">About Us</a></li><li><a href="/our-work/">Our Work</a></li>
         <li><a href="/reviews/">Reviews</a></li>
-        <li><a href="/blog/">Blog</a></li>
         <li><a href="/service-area/">Service Area</a></li>
         <li><a href="/rebates/">Rebates</a></li>
         <li><a href="/contact/">Contact</a></li>
