@@ -1,8 +1,8 @@
 /*
  * Site analytics (Google Analytics 4).
  *
- * Paste the GA4 Measurement ID (looks like G-XXXXXXXXXX) into GA_ID below.
- * While GA_ID is empty, this file does nothing at all: no Google script loads.
+ * GA4 property "Steve's Air Conditioning & Heating", stream "Steve's Website" (G-DDQK4ZZJT0).
+ * Runs only on the hosts in LIVE_HOSTS; anywhere else no Google script loads.
  *
  * Events sent (see GA4 > Reports > Engagement > Events):
  *   call_click     tap on any tel: link; params: button (where it was), page_path
@@ -15,8 +15,10 @@
  * from where the button sits (header, hero, footer, chat, or the nearest section id/class).
  */
 (function () {
-  var GA_ID = '';
-  if (!GA_ID) { window.steveTrack = function () {}; return; }
+  var GA_ID = 'G-DDQK4ZZJT0';
+  // Only the live site counts. Preview links, localhost and vercel dev stay out of Steve's numbers.
+  var LIVE_HOSTS = ['steves-heating-and-air.vercel.app', 'stevesairconditioningandheating.com', 'www.stevesairconditioningandheating.com'];
+  if (!GA_ID || LIVE_HOSTS.indexOf(location.hostname) === -1) { window.steveTrack = function () {}; return; }
 
   var s = document.createElement('script');
   s.async = true;

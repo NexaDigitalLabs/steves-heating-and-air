@@ -88,7 +88,7 @@ Removed on 2026-12-04 (duplicate AI posts from the old n8n pipeline). `vercel.js
 
 ### Analytics
 
-`public/assets/analytics.js` is loaded on every page. It does nothing until `GA_ID` in that file is set to the GA4 measurement ID. Events: `call_click` (with which button), `photo_click`, `email_click`, `generate_lead` (quote / photo_video / chat).
+`public/assets/analytics.js` is loaded on every page. GA4 ID `G-DDQK4ZZJT0`; it only runs on the live hosts listed in `LIVE_HOSTS` (previews and localhost send nothing). Events: `call_click` (with which button), `photo_click`, `email_click`, `generate_lead` (quote / photo_video / chat).
 
 ### Facts that must stay true
 
