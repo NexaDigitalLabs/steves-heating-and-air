@@ -2226,3 +2226,33 @@ footer::before {
     object-fit: cover;      /* still fine: source IS 16:9, so cover = no crop */
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   FOOTER v2 — credential tiles + tidy phone layout
+   ═══════════════════════════════════════════════════════════════════ */
+.ft-creds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 360px; }
+.ft-cr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; text-align: left; }
+.ft-cr-ic { width: 30px; height: 30px; border-radius: 50%; background: rgba(66,133,244,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ft-cr-ic svg { width: 15px; height: 15px; fill: var(--blueAcc); }
+.ft-cr-tx { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--white); line-height: 1.15; }
+.ft-acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.ft-acc > summary::-webkit-details-marker { display: none; }
+.ft-acc > summary h4 { margin: 0; }
+.ft-acc > summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--sky); border-bottom: 2px solid var(--sky); transform: rotate(45deg); margin-top: -2px; flex-shrink: 0; }
+.ft-acc[open] > summary::after { transform: rotate(-135deg); margin-top: 2px; }
+.ft-acc { margin-bottom: 18px; }
+.ft-acc > ul { padding-top: 14px; }
+@media (max-width: 768px) {
+  .ft-g { gap: 28px; }
+  .ft-br-tag { display: block; max-width: none; margin: 0 auto 18px; text-align: center; padding-left: .22em; }
+  .ft-creds { max-width: 420px; margin: 0 auto; }
+  .ft-c-svc, footer .ft-acc { display: none !important; }
+  footer .ft-company-h { display: none; }
+  footer .ft-c ul.ft-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto; }
+  footer .ft-c ul.ft-links li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  footer .ft-c ul.ft-links a { display: block; padding: 12px 8px; text-align: center; background: rgba(255,255,255,.03); border: 1px solid rgba(74,122,181,.25); border-radius: 10px; color: var(--white); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .88rem; letter-spacing: .06em; text-transform: uppercase; }
+  footer .ft-c ul.ft-links a:hover { background: rgba(74,122,181,.18); }
+  .ft-bs { display: none !important; }
+  footer .ft-c { text-align: center; }
+  footer .ft-social { justify-content: center; }
+}
