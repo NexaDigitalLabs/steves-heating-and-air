@@ -1,10 +1,12 @@
 // /api/quote.js — Vercel serverless function
 // Receives lead-capture-form submissions from /quote/ and emails them to Steve
-// via Resend. No DB persistence (leads are short-lived; Steve calls back fast).
+// via Resend. The lead itself is only in the email; a details-free row also goes
+// to the Supabase `leads` table (api/_leads.js) for the analytics dashboard.
 //
 // All env vars are shared with /api/diagnose so no new infrastructure needed.
 
 import { Resend } from 'resend';
+import { recordLead, pageFromReferer } from './_leads.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || "Steve's HVAC Leads <leads@nexadigitallabs.ai>";
@@ -165,6 +167,12 @@ export default async function handler(req, res) {
     // Still return 200 so customer sees success — they don't care about our infra
     // Steve loses this lead but we logged it for follow-up review
   }
+
+  await recordLead({
+    source: 'quote', page: pageFromReferer(req), zip: data.zip,
+    service: SERVICE_LABELS[data.service] || data.service, urgency: data.urgency,
+    details: { property_type: data.property_type }
+  });
 
   return res.status(200).json({ ok: true });
 }

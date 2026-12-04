@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { VIDEO_KEY_RE, R2_PREFIX, r2Configured, presignDownload, deleteObject } from './_r2.js';
+import { recordLead, pageFromReferer } from './_leads.js';
 
 // ── Config / env ────────────────────────────────────────────────────────────
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
@@ -485,6 +486,19 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('Resend send failed:', err);
   }
+
+  const lbl = ai.equipment_label;
+  await recordLead({
+    source: 'photo_video', page: pageFromReferer(req), zip,
+    service: ai.unit_identification || null,
+    urgency: ai.estimated_priority === 'urgent' ? 'urgent' : 'standard',
+    details: {
+      media_type: mediaType,
+      label_photo: !!labelPath,
+      brand: lbl && lbl.readable !== false ? (lbl.brand || null) : null,
+      status: ai.status
+    }
+  });
 
   return res.status(200).json({
     status: ai.status,
