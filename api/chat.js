@@ -9,7 +9,12 @@
 
 import fs from 'fs';
 import path from 'path';
+import { Resend } from 'resend';
 import { recordLead, pageFromReferer } from './_leads.js';
+
+const RESEND_KEY = process.env.RESEND_API_KEY;
+const FROM_EMAIL = process.env.FROM_EMAIL || "Steve's HVAC Leads <leads@nexadigitallabs.ai>";
+const TO_EMAIL = process.env.STEVE_LEADS_EMAIL;
 
 // ── Load knowledge base once at cold-start ────────────────────────────────
 let KB = null;
@@ -338,6 +343,70 @@ function extractLead(replyText) {
   };
 }
 
+// ── Lead email to Steve (same Resend setup as /api/quote) ─────────────────
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function buildLeadEmailHtml(lead, transcript, page, isOpen) {
+  const accent = '#2255A4';
+  const digits = (lead.phone || '').replace(/\D/g, '');
+  const e164 = digits.length === 10 ? '1' + digits : digits;
+  const when = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short'
+  }) + ' PT';
+  const rows = transcript.map((m) => {
+    const who = m.role === 'user' ? 'Customer' : 'Assistant';
+    const bg = m.role === 'user' ? '#eef3fb' : '#f7f7f7';
+    return `<div style="background:${bg};border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;line-height:1.45;"><b style="color:#555;font-size:12px;">${who}</b><br>${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>`;
+  }).join('');
+  return `<!DOCTYPE html>
+<html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#f5f7fa;color:#1a1a1a;">
+  <div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
+    <div style="background:${accent};color:#fff;padding:16px 24px;">
+      <div style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;">Callback Request from Website Chat</div>
+      <div style="font-size:22px;font-weight:600;margin-top:4px;">${escapeHtml(lead.name)}</div>
+    </div>
+    <div style="padding:20px 24px;">
+      <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+        <tr><td style="padding:6px 0;color:#666;width:120px;font-size:14px;">Phone</td><td style="padding:6px 0;"><a href="tel:+${e164}" style="color:${accent};text-decoration:none;font-weight:600;font-size:16px;">${escapeHtml(lead.phone)}</a></td></tr>
+        <tr><td style="padding:6px 0;color:#666;font-size:14px;">About</td><td style="padding:6px 0;font-size:14px;">${escapeHtml(lead.topic || 'Not stated')}</td></tr>
+        <tr><td style="padding:6px 0;color:#666;font-size:14px;">Page</td><td style="padding:6px 0;font-size:14px;">${escapeHtml(page || '/')}</td></tr>
+        <tr><td style="padding:6px 0;color:#666;font-size:14px;">Received</td><td style="padding:6px 0;font-size:14px;">${when}${isOpen ? '' : ' (after hours)'}</td></tr>
+      </table>
+      <div style="font-size:13px;color:#666;margin-bottom:4px;">The customer was told Steve will call them back.</div>
+      <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:18px 0 4px;">Chat conversation</div>
+      ${rows}
+    </div>
+  </div>
+</body></html>`;
+}
+
+// Never throws: a failed send must not break the customer's chat. The lead is
+// still in the Vercel logs ([LEAD CAPTURED]) for manual recovery.
+async function emailLead(lead, transcript, page, isOpen) {
+  if (!RESEND_KEY || !TO_EMAIL) {
+    console.error('[chat] lead email skipped: RESEND_API_KEY or STEVE_LEADS_EMAIL not set');
+    return;
+  }
+  try {
+    const resend = new Resend(RESEND_KEY);
+    const topic = (lead.topic || 'Callback request').slice(0, 60);
+    const { error } = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: TO_EMAIL,
+      subject: `[CHAT] ${lead.name.slice(0, 60)} — ${topic}`,
+      html: buildLeadEmailHtml(lead, transcript, page, isOpen)
+    });
+    if (error) console.error('[chat] lead email failed:', error);
+  } catch (err) {
+    console.error('[chat] lead email failed:', err?.message || err);
+  }
+}
+
 // ── Handler ───────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
   // CORS for safety (same-origin in production, but harmless)
@@ -438,12 +507,20 @@ export default async function handler(req, res) {
     // Extract lead capture tag if present
     const { lead, cleanReply } = extractLead(rawReply);
 
-    // Lead-side-channel: log to console (Vercel logs) so Adam can see it
-    // until a real notification path (Slack webhook, email) is wired up.
+    // A captured lead is emailed to Steve (like a quote), logged to Vercel as a
+    // backup, and counted in the leads table (no personal details there).
     if (lead) {
+      lead.name = lead.name.slice(0, 80);
+      lead.phone = lead.phone.slice(0, 30);
+      lead.topic = lead.topic.slice(0, 200);
+      const page = pageFromReferer(req);
       console.log('[LEAD CAPTURED]', JSON.stringify(lead),
-        pageContext ? `from ${pageContext.type}:${pageContext.slug}` : 'from homepage');
-      await recordLead({ source: 'chat', page: pageFromReferer(req), service: lead.topic || null });
+        pageContext ? `from ${pageContext.type}:${pageContext.slug}` : `from ${page || 'unknown page'}`);
+      const transcript = [...cleanMessages, { role: 'assistant', content: cleanReply }];
+      await Promise.all([
+        emailLead(lead, transcript, page, timeCtx.isOpen),
+        recordLead({ source: 'chat', page, service: lead.topic || null })
+      ]);
     }
 
     return res.status(200).json({
