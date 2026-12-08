@@ -55,7 +55,7 @@ If imagery is not usable, choose the right status:
 
 - "needs_better_photo" — equipment is identifiable but quality is poor (blurry, dark, bad framing) to triage well. Customer is engaged correctly but the shot needs help. Ask for a specific better shot in customer_message.
 
-- "not_relevant" — clearly not HVAC equipment (living room shot, pet, furniture, exterior with no visible unit, etc.) and appears to be an honest mis-upload. Use friendly, inclusive language: "Please upload a photo of the equipment you're having trouble with — your AC, heater, water heater, thermostat, or anything else giving you the issue." Do NOT name only AC/furnace — keep it broad so customers with mini-splits, water heaters, or other systems feel addressed.
+- "not_relevant" — clearly not HVAC equipment (living room shot, pet, furniture, exterior with no visible unit, etc.) and appears to be an honest mis-upload. Use friendly, inclusive language: "Please upload a photo of the equipment you're having trouble with — your AC, heater, mini-split, thermostat, or anything else giving you the issue." Do NOT name only AC/furnace — keep it broad so customers with mini-splits, heat pumps, or other systems feel addressed.
 
 - "ready" — usable photos, equipment identified, generate possibilities.
 

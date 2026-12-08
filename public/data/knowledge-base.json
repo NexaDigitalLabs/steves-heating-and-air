@@ -13,21 +13,20 @@
     },
     "serviceAreaBusiness": true,
     "serviceAreaNote": "Steve's is a service area business — no public storefront or office for customers to visit. We're a local mobile HVAC contractor that comes to you across the Murrieta-Temecula Valley.",
-    "yearsInBusiness": "20+",
+    "yearsInBusiness": "23 years in the HVAC trade",
     "rating": "5.0",
     "reviewCount": "612",
     "credentials": [
       "Licensed",
       "Bonded",
-      "Insured",
-      "NATE-Certified Technicians"
+      "Insured"
     ],
     "ownership": "American-owned, locally operated, family-run",
     "hours": {
-      "monday_friday": "7:00 AM – 6:00 PM",
+      "monday_friday": "8:00 AM – 6:00 PM",
       "saturday": "8:00 AM – 3:00 PM",
-      "sunday": "Closed (emergency service available)",
-      "emergency": "Same-day emergency response available for AC/heating failures"
+      "sunday": "Closed",
+      "emergency": "Emergency service is available for AC/heating failures, with some exceptions. Never promise a same-day visit or a response time."
     },
     "paymentTypes": "Call for accepted payment methods and current financing options",
     "warranties": "Factory warranties on all brand-name equipment, plus our own labor guarantee on installations"
@@ -79,7 +78,7 @@
           "Lake Elsinore",
           "Canyon Lake"
         ],
-        "typicalResponse": "Same-day to next-day for most service calls; emergency response available"
+        "typicalResponse": "No set response time — call and we'll tell you honestly when we can get there. Emergency service available with some exceptions."
       },
       "close": {
         "cities": [
@@ -93,7 +92,7 @@
           "Fallbrook",
           "Rainbow"
         ],
-        "typicalResponse": "1-3 hours typical response (15-30 min drive from Murrieta)"
+        "typicalResponse": "No set response time — call and we'll tell you honestly when we can get there. Emergency service available with some exceptions."
       },
       "extended": {
         "cities": [
@@ -104,7 +103,7 @@
           "Anza",
           "Aguanga"
         ],
-        "typicalResponse": "Same-day typical service (30-75 min drive); routed by tech availability"
+        "typicalResponse": "No set response time — call and we'll tell you honestly when we can get there. Emergency service available with some exceptions."
       }
     },
     "region": "Southwest Riverside County, California",
@@ -118,7 +117,7 @@
       "details": "Whether your central AC unit has stopped working in a SoCal heat wave or you're building a new home and need a complete system installed, Steve's has the experience to handle it. We service all major brands including Carrier, Lennox, Trane, Rheem, Goodman, Daikin, and more. Our technicians diagnose problems fast and fix them right — without recommending unnecessary repairs. We also offer ductless mini-split installation for garages, additions, and spaces difficult to cool with central systems, plus full equipment retrofit and replacement for aging systems.",
       "features": [
         "Central AC installation & replacement",
-        "Emergency AC repair — same day",
+        "Emergency AC repair (with exceptions)",
         "Ductless mini-split systems",
         "Seasonal tune-ups & maintenance",
         "All major brands serviced",
@@ -154,32 +153,6 @@
       ]
     },
     {
-      "id": "res-ref",
-      "name": "Residential Refrigeration",
-      "summary": "Specialty refrigeration for homes",
-      "details": "From custom wine cellars to residential walk-in coolers, Steve's handles the full range of residential refrigeration. Our technicians are certified in refrigerant handling and skilled in both installation and repair of specialty cold storage systems.",
-      "features": [
-        "Wine cellar refrigeration",
-        "Walk-in cooler installation",
-        "Refrigerant recovery & recharge",
-        "Cold room repair & maintenance"
-      ]
-    },
-    {
-      "id": "com-ref",
-      "name": "Commercial Refrigeration",
-      "summary": "Keeping your business running cold",
-      "details": "Restaurant walk-ins, commercial freezers, refrigerated display cases — a refrigeration failure means lost product and lost revenue. Steve's provides rapid-response commercial refrigeration repair and full system installation for businesses throughout SW Riverside County. We work around your schedule to minimize downtime.",
-      "features": [
-        "Restaurant walk-in cooler/freezer repair",
-        "Commercial display case service",
-        "New system installation",
-        "Preventive maintenance contracts",
-        "Emergency response available",
-        "Health code compliance support"
-      ]
-    },
-    {
       "id": "maintenance",
       "name": "HVAC Maintenance",
       "summary": "Keep it running before it breaks",
@@ -205,35 +178,6 @@
         "Whole-home humidifiers & dehumidifiers",
         "Air quality testing & assessment",
         "Duct cleaning & sealing"
-      ]
-    },
-    {
-      "id": "water-heaters",
-      "name": "Water Heaters",
-      "summary": "Tank, tankless, and hybrid water heater systems",
-      "details": "Whether you're running out of hot water mid-shower or your old tank is leaking, Steve's installs and services every type of water heater. Traditional tank models (gas, electric, propane), high-efficiency tankless systems for endless hot water on demand, and modern heat-pump hybrid units that can cut your water heating costs in half. Not sure which type is right for your home? We'll walk you through the tradeoffs based on your family size, fuel availability, and budget.",
-      "features": [
-        "Tank water heater install & replacement",
-        "Tankless on-demand systems",
-        "Heat pump hybrid water heaters",
-        "Gas, electric & propane systems",
-        "Emergency water heater repair",
-        "Annual maintenance & flushing"
-      ]
-    },
-    {
-      "id": "energy-audit",
-      "name": "Energy Audits",
-      "summary": "Comprehensive energy assessments to stop wasted energy and money",
-      "details": "An energy audit is the single most cost-effective service we offer — and one most HVAC contractors don't even provide. Steve's comprehensive audit identifies exactly where your home or business is losing energy: poorly sealed ductwork, insufficient insulation, drafty windows, oversized or undersized HVAC equipment, and thermal weak spots you'd never spot without proper diagnostic equipment. You get a written report with prioritized recommendations and projected savings for each fix. Many customers recover the cost of the audit within 2-3 months of implementing recommendations.",
-      "features": [
-        "Whole-home energy assessment",
-        "Thermal imaging & leak detection",
-        "Ductwork inspection & sealing recommendations",
-        "Insulation evaluation",
-        "HVAC right-sizing analysis",
-        "Written report with prioritized savings",
-        "Commercial energy audits available"
       ]
     },
     {
@@ -292,8 +236,7 @@
         "Coordination with pool builders and GCs",
         "Vacuum, leak-test, and recharge included",
         "Noise reduction options (anti-vibration pads)",
-        "Pre-quote site visit for accurate cost",
-        "Same-day relocation on most jobs"
+        "Pre-quote site visit for accurate cost"
       ]
     },
     {
@@ -356,14 +299,14 @@
   ],
   "pricingApproach": {
     "philosophy": "Honest, upfront pricing with no hidden fees, bait-and-switch tactics, or high-pressure sales",
-    "estimates": "Free estimates on installations and replacements",
-    "diagnostic": "Service call / diagnostic fee may apply for repairs — call (951) 634-3233 for current rates",
+    "estimates": "Free estimates on new equipment only (installations and replacements). Service and repair calls are NOT free.",
+    "diagnostic": "A service-call fee applies to service and repair calls — call (951) 634-3233 for current rates",
     "quoteProcess": "We provide a clear written quote before any work begins. If we discover something during the job, we stop and discuss it with you first.",
-    "note": "Specific pricing varies by job. The best way to get an accurate number is to call (951) 634-3233 for a free quote."
+    "note": "Specific pricing varies by job. The best way to get an accurate number is to call (951) 634-3233 for a quote."
   },
   "values": [
     "Honest, upfront pricing — no hidden fees",
-    "Same-day emergency service",
+    "Emergency service available (with some exceptions)",
     "All brands, all systems — factory-trained expertise",
     "American-owned, locally operated family business",
     "Real technicians, no call centers",
@@ -372,11 +315,11 @@
   "faqs": [
     {
       "q": "Do you offer emergency service?",
-      "a": "Yes — we offer same-day emergency response for heating and cooling failures. If your AC is out in summer heat or your furnace died on a cold night, call (951) 634-3233 and we'll get someone out to you as fast as possible."
+      "a": "Yes — we offer emergency service for heating and cooling failures, with some exceptions. If your AC is out in summer heat or your furnace died on a cold night, call (951) 634-3233 and we'll let you know right away how fast we can get someone out to you. We're closed on Sundays."
     },
     {
       "q": "Are you licensed and insured?",
-      "a": "Yes. Steve's Air Conditioning & Heating is fully Licensed, Bonded, and Insured. Our technicians are also NATE-certified (North American Technician Excellence) — a nationally recognized HVAC certification. Every job, every tech, fully covered."
+      "a": "Yes. Steve's Air Conditioning & Heating is fully Licensed, Bonded, and Insured. Every job, every tech, fully covered."
     },
     {
       "q": "What brands do you service?",
@@ -384,15 +327,15 @@
     },
     {
       "q": "How long have you been in business?",
-      "a": "Over 20 years serving the Murrieta-Temecula Valley and Southwest Riverside County."
+      "a": "23 years in the HVAC trade, serving the Murrieta-Temecula Valley and Southwest Riverside County."
     },
     {
       "q": "Do you give free estimates?",
-      "a": "Yes — free estimates on installations and replacements. Service-call diagnostic fees may apply for repairs. Call (951) 634-3233 for current rates."
+      "a": "On new equipment only — installations and replacements get a free estimate. Service and repair calls are not free; a service-call fee applies. Call (951) 634-3233 for current rates."
     },
     {
       "q": "What areas do you cover?",
-      "a": "We serve 21 cities across Southwest Riverside County and the broader Inland Empire. Our core service area — same-day to next-day response — is Murrieta, Temecula, Menifee, Wildomar, Lake Elsinore, and Canyon Lake. Nearby cities with 1-3 hour typical response: Sun City, Winchester, French Valley, Perris, Hemet, Romoland, Homeland, Fallbrook, and Rainbow. Extended same-day service to Moreno Valley, Riverside, Corona, San Bernardino, Anza, and Aguanga. If you're outside that list, call and ask — we can often still help."
+      "a": "We serve 21 cities across Southwest Riverside County and the broader Inland Empire. Our core service area is Murrieta, Temecula, Menifee, Wildomar, Lake Elsinore, and Canyon Lake. We also serve Sun City, Winchester, French Valley, Perris, Hemet, Romoland, Homeland, Fallbrook, and Rainbow. And further out: Moreno Valley, Riverside, Corona, San Bernardino, Anza, and Aguanga. If you're outside that list, call and ask — we can often still help."
     },
     {
       "q": "Can you install a brand I purchase myself?",
@@ -412,7 +355,7 @@
     },
     {
       "q": "Do you do commercial work?",
-      "a": "Yes — we handle commercial refrigeration (restaurant walk-ins, freezers, display cases), commercial HVAC, and light commercial heat pump systems. We work around your business schedule to minimize downtime."
+      "a": "Yes — we handle commercial HVAC and light commercial heat pump systems. We don't do refrigeration (walk-ins, freezers, display cases). We work around your business schedule to minimize downtime."
     },
     {
       "q": "Should I repair or replace my old unit?",
@@ -420,19 +363,7 @@
     },
     {
       "q": "How can I lower my energy bills?",
-      "a": "Annual maintenance, a programmable or smart thermostat, sealing duct leaks, replacing filters monthly during heavy-use seasons, and setting your thermostat 2-3° higher in summer / lower in winter. If your system is old and inefficient, a high-SEER replacement can cut cooling costs significantly. We also offer comprehensive energy audits that identify exactly where your home is losing energy — most customers recover the audit cost within 2-3 months of implementing our recommendations."
-    },
-    {
-      "q": "Do you do energy audits?",
-      "a": "Yes. Our comprehensive energy audit identifies exactly where your home or business is losing energy: poorly sealed ductwork, insufficient insulation, drafty windows, oversized or undersized HVAC equipment, and thermal weak spots. You get a written report with prioritized recommendations and projected savings for each fix. Most contractors don't offer this service — we do because it genuinely saves customers money."
-    },
-    {
-      "q": "Do you install water heaters?",
-      "a": "Yes — we install and service every type of water heater: traditional tank models (gas, electric, propane), high-efficiency tankless on-demand systems, and modern heat-pump hybrid units that can cut water heating costs in half. Not sure which is right for your home? Call us and we'll walk you through the tradeoffs based on your family size, fuel availability, and budget."
-    },
-    {
-      "q": "What's a tankless water heater and is it worth it?",
-      "a": "A tankless water heater heats water on demand instead of constantly heating a stored tank. Pros: endless hot water, smaller footprint, longer lifespan (~20 years vs ~10 for tank), and lower energy use. Cons: higher upfront cost, may need gas line / electrical upgrades. Worth it for most homes that use a lot of hot water or want to save space — call (951) 634-3233 and we'll let you know if it's a fit for your situation."
+      "a": "Annual maintenance, a programmable or smart thermostat, sealing duct leaks, replacing filters monthly during heavy-use seasons, and setting your thermostat 2-3° higher in summer / lower in winter. If your system is old and inefficient, a high-SEER replacement can cut cooling costs significantly."
     },
     {
       "q": "Do you handle indoor air quality issues?",
@@ -463,8 +394,8 @@
       "a": "Yes — rooftop package units (RTUs), split systems for office suites and retail, restaurant makeup-air, and light industrial. We offer service contracts with priority response and quarterly PMs for property managers and business owners. After-hours service available for retail and restaurant operations."
     },
     {
-      "q": "How fast can you get to me in Corona or Riverside?",
-      "a": "Same-day service is typical for our extended-area cities — Moreno Valley, Riverside, Corona, San Bernardino, Anza, and Aguanga. Actual arrival depends on tech availability that day and where they're currently routed. For our core area (Murrieta, Temecula, Menifee, Wildomar, Lake Elsinore, Canyon Lake) we run same-day to next-day on most service calls, with emergency response available."
+      "q": "How fast can you get to me?",
+      "a": "It depends on where you are and how busy the day is — we don't promise a set response time. Call (951) 634-3233 and we'll tell you honestly when we can get there."
     },
     {
       "q": "Can I request a quote online?",
@@ -472,27 +403,27 @@
     },
     {
       "q": "How do I contact Steve's?",
-      "a": "Call (951) 634-3233 for fastest response, email stevesac_6708@yahoo.com, or use the quote form at /quote/. Full contact options are at /contact/. Hours: Mon-Fri 7am-6pm, Sat 8am-3pm, Sunday emergency only."
+      "a": "Call (951) 634-3233 for fastest response, email stevesac_6708@yahoo.com, or use the quote form at /quote/. Full contact options are at /contact/. Hours: Mon-Fri 8am-6pm, Sat 8am-3pm, closed Sunday."
     },
     {
       "q": "Where can I see your reviews?",
       "a": "We have over 612 five-star reviews across Google and Yelp. A curated set is at /reviews/, and you can also see real customer stories on the homepage."
     },
     {
-      "q": "Is the federal HVAC tax credit available in 2026?",
-      "a": "No — the Section 25C Energy Efficient Home Improvement Credit expired December 31, 2025 (terminated by the One Big Beautiful Bill Act). Equipment installed in 2025 is still claimable on your 2025 federal return. Equipment installed in 2026 or later is not eligible. Democratic legislators have introduced bills to restore it but as of mid-2026 nothing has been signed into law. See /rebates/ for the full current rebate picture."
+      "q": "Is the federal HVAC tax credit available in 2026 or 2027?",
+      "a": "No — the Section 25C Energy Efficient Home Improvement Credit ended for equipment installed after December 31, 2025 (terminated by the One Big Beautiful Bill Act). Equipment installed in 2025 was claimable on the 2025 federal return. Nothing installed in 2026 or 2027 qualifies. A bill to restore it (S.3722) was introduced in January 2026, but as of December 2026 nothing has become law. See /rebates/ for the full current picture."
     },
     {
       "q": "Can I get the $8,000 HEEHRA heat pump rebate?",
-      "a": "Not currently — as of February 24, 2026, HEEHRA single-family funding is fully reserved statewide and the program is no longer accepting new income verification applications. New requests go on a waitlist with no funding guarantee. A Phase II is planned but no timeline confirmed. We monitor status and can help you submit a waitlist application. See /rebates/ for details and the official TECH Clean California link."
+      "a": "Not right now — HEEHRA single-family funding was fully reserved statewide on February 24, 2026, and multifamily closed in September 2026. A Phase II has been planned but needs federal approval and has no launch date. See /rebates/ for details and the official TECH Clean California link."
     },
     {
       "q": "What HVAC rebates can I actually use in Murrieta or Temecula?",
-      "a": "The most accessible active programs for SW Riverside County homeowners are: SoCalGas Home Energy Efficiency Rebates (for natural gas furnaces, water heaters, dryers), SCE Building Electrification Program (for SCE customers replacing gas systems with heat pumps), Comfortably CA / Golden State Rebates (instant rebates at participating retailers for AC, smart thermostats, water heaters), and GoGreen Home Energy Financing (below-market interest loans). We check current status at quote time. Full list with links at /rebates/."
+      "a": "As of December 2026: SoCalGas Home Energy Efficiency Rebates (gas furnaces; the 2026 program closes Dec 31, 2026 and 2027 terms aren't published yet), SCE's no-cost heat pump installs for income-qualified customers, and GoGreen Home Energy Financing (below-market loans, with 0% heat pump financing for some eligible households). The Golden State Rebates instant coupons ended July 31, 2026, and there's no federal HVAC tax credit for 2026 or 2027. We check current status at quote time. Full list with links at /rebates/."
     },
     {
       "q": "Do you handle the rebate paperwork?",
-      "a": "The applications themselves are the homeowner's responsibility — the utility wants your name and account on the form. We provide everything you need to submit them: itemized invoice with model numbers, efficiency certifications, ENERGY STAR documentation, and permit closure documentation. For pre-approval programs (like HEEHRA when active), we walk you through the reservation request before installation begins."
+      "a": "The applications themselves are the homeowner's responsibility — the utility wants your name and account on the form. We provide everything you need to submit them: itemized invoice with model numbers, efficiency certifications, ENERGY STAR documentation, and permit closure documentation. For pre-approval programs (like HEEHRA, if it reopens), we walk you through the reservation request before installation begins."
     }
   ],
   "troubleshootingTips": [
@@ -530,7 +461,7 @@
       "tips": [
         "Squealing usually means a belt or motor bearing issue — call us",
         "Banging or clanking can indicate a loose part — turn it off and call",
-        "Hissing near the indoor unit can be a refrigerant leak — call us same day",
+        "Hissing near the indoor unit can be a refrigerant leak — call us right away",
         "Light clicking at startup is normal; constant clicking is not"
       ]
     },

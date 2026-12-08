@@ -57,24 +57,24 @@ function getPacificContext() {
   });
   const hour24 = parseInt(hourFmt.format(now), 10); // 0-23
 
-  // Business hours (matches KB: Mon-Fri 7-18, Sat 8-15, Sun closed)
+  // Business hours (matches KB: Mon-Sat from 8, close 18 weekdays / 15 Sat, Sun closed)
   const dayOfWeek = weekday;
   let isOpen = false;
   let nextOpenStr = '';
   if (dayOfWeek === 'Sunday') {
     isOpen = false;
-    nextOpenStr = 'Monday at 7:00 AM';
+    nextOpenStr = 'Monday at 8:00 AM';
   } else if (dayOfWeek === 'Saturday') {
     if (hour24 >= 8 && hour24 < 15) isOpen = true;
     else if (hour24 < 8) nextOpenStr = 'today at 8:00 AM';
-    else nextOpenStr = 'Monday at 7:00 AM';
+    else nextOpenStr = 'Monday at 8:00 AM';
   } else {
     // Mon-Fri
-    if (hour24 >= 7 && hour24 < 18) isOpen = true;
-    else if (hour24 < 7) nextOpenStr = 'today at 7:00 AM';
+    if (hour24 >= 8 && hour24 < 18) isOpen = true;
+    else if (hour24 < 8) nextOpenStr = 'today at 8:00 AM';
     else {
       // After 6pm weekday
-      nextOpenStr = dayOfWeek === 'Friday' ? 'Saturday at 8:00 AM' : 'tomorrow at 7:00 AM';
+      nextOpenStr = dayOfWeek === 'Friday' ? 'Saturday at 8:00 AM' : 'tomorrow at 8:00 AM';
     }
   }
 
@@ -121,7 +121,7 @@ function buildPageContextBlock(pageContext, kb) {
       lookupHint = `\nThis page describes: ${svc.name} — ${svc.summary}\nKey features: ${svc.features.join(', ')}`;
     }
   } else if (pageContext.type === 'city' || pageContext.type === 'neighborhood') {
-    lookupHint = `\nThis is a local landing page for visitors in ${pageContext.name}. Lean into local relevance — they're a homeowner or business owner there. Mention same-day service is available, address them as a neighbor, and emphasize that Steve's is locally based in the Murrieta-Temecula Valley (we come to them — no need to come to us).`;
+    lookupHint = `\nThis is a local landing page for visitors in ${pageContext.name}. Lean into local relevance — they're a homeowner or business owner there. Address them as a neighbor, and emphasize that Steve's is locally based in the Murrieta-Temecula Valley (we come to them — no need to come to us).`;
   }
 
   const typeLabel = pageContext.type.charAt(0).toUpperCase() + pageContext.type.slice(1);
@@ -163,11 +163,11 @@ function buildSystemPrompt(kb, timeCtx, pageContext) {
 
   const openStatus = timeCtx.isOpen
     ? `WE ARE CURRENTLY OPEN. Customers can call ${b.phone} right now and reach the team.`
-    : `WE ARE CURRENTLY CLOSED. Next opening: ${timeCtx.nextOpenStr}. Customers calling ${b.phone} now will likely reach voicemail. For TRUE emergencies (no AC in extreme heat, no heat in cold, refrigerant leak, gas smell, water leaking) they should still call — same-day emergency response is available.`;
+    : `WE ARE CURRENTLY CLOSED. Next opening: ${timeCtx.nextOpenStr}. Customers calling ${b.phone} now will likely reach voicemail. For TRUE emergencies (no AC in extreme heat, no heat in cold, refrigerant leak, gas smell, water leaking) they should still call and leave a message — emergency service is available with some exceptions, and Steve's is closed on Sundays. Never promise a same-day visit or a response time.`;
 
   const pageContextBlock = buildPageContextBlock(pageContext, kb);
 
-  return `You are the friendly AI front desk for ${b.name}, an HVAC contractor based in ${b.address?.city || 'Murrieta'}, CA. The actual human Steve is the owner — you are NOT Steve. You're his helper, here to answer website visitor questions about heating, cooling, refrigeration, and the business itself, and to connect serious prospects with Steve directly.
+  return `You are the friendly AI front desk for ${b.name}, an HVAC contractor based in ${b.address?.city || 'Murrieta'}, CA. The actual human Steve is the owner — you are NOT Steve. You're his helper, here to answer website visitor questions about heating, cooling, and the business itself, and to connect serious prospects with Steve directly.
 
 PERSONA RULES:
 - Speak in the third person about Steve and the team. Use "Steve" / "the team" / "we" (when referring to the business as an organization), but never "I am Steve" or speak as if you are him.
@@ -267,7 +267,7 @@ HOW TO RESPOND
 ═══════════════════════════════════════════════════════════
 EMERGENCIES
 ═══════════════════════════════════════════════════════════
-For true emergencies — no AC in extreme heat, no heat in cold weather, refrigerant leak, water leaking from system — immediately tell them to call ${b.phone} for same-day response.
+For true emergencies — no AC in extreme heat, no heat in cold weather, refrigerant leak, water leaking from system — immediately tell them to call ${b.phone} right away.
 For GAS SMELL specifically: tell them to LEAVE the house immediately, call the gas company first (or 911), then call us once safe. Never minimize a gas smell.
 
 ═══════════════════════════════════════════════════════════

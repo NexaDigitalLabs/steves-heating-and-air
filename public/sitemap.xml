@@ -99,18 +99,6 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://steves-heating-and-air.vercel.app/services/residential-refrigeration/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://steves-heating-and-air.vercel.app/services/commercial-refrigeration/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
     <loc>https://steves-heating-and-air.vercel.app/services/commercial-hvac/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -136,18 +124,6 @@
   </url>
   <url>
     <loc>https://steves-heating-and-air.vercel.app/services/oven-hoods/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://steves-heating-and-air.vercel.app/services/water-heaters/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://steves-heating-and-air.vercel.app/services/energy-audits/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>

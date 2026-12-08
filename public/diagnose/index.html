@@ -75,8 +75,9 @@
 
     .where { margin-bottom: 14px; }
     .where-h { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .where-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .where-tab { background: var(--dark); border: 1px solid rgba(255,255,255,.14); color: var(--white); padding: 10px 8px; border-radius: 18px; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .where-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .where-tab { background: var(--dark); border: 1px solid rgba(255,255,255,.14); color: var(--white); padding: 10px 8px; border-radius: 18px; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+    @media (max-width: 420px) { .where-tab { font-size: .78rem; padding: 9px 6px; border-radius: 14px; } }
     .where-tab.on { border-color: var(--gold); background: rgba(212,168,67,.15); }
     .where-tx { display: none; margin-top: 10px; font-size: .86rem; color: rgba(255,255,255,.85); line-height: 1.5; background: var(--dark); border-radius: var(--r); padding: 10px 12px; }
     .where-tx.on { display: block; }
@@ -278,12 +279,10 @@
           <div class="where-tabs" role="tablist">
             <button type="button" class="where-tab on" data-w="ac">Outside AC unit</button>
             <button type="button" class="where-tab" data-w="furnace">Furnace / indoor unit</button>
-            <button type="button" class="where-tab" data-w="wh">Water heater</button>
             <button type="button" class="where-tab" data-w="mini">Mini-split</button>
           </div>
           <div class="where-tx on" data-w="ac">On the <b>side or back of the big outdoor unit</b>, usually near where the copper pipes and wires go in. Wipe off any dust so the numbers show.</div>
           <div class="where-tx" data-w="furnace">In the garage, attic or a closet. Look on the <b>front cover or the side of the cabinet</b>. If the only label is behind a panel you'd need to remove, skip it.</div>
-          <div class="where-tx" data-w="wh">On the <b>front of the tank</b>, usually a big sticker just above the gas control or the bottom access panel.</div>
           <div class="where-tx" data-w="mini">On the <b>side of the indoor unit</b> on the wall, or on the side of the outdoor unit. Either one helps.</div>
         </div>
 
@@ -396,7 +395,7 @@
         <p class="privacy-note">Private &amp; secure. Only used to help Steve with your issue, and deleted automatically after 7 days.</p>
       </section>
 
-      <div class="trust"><span><b>★★★★★</b> 612 Google reviews</span><span>NATE-certified</span><span>Serving Murrieta, Temecula &amp; SW Riverside County.</span></div>
+      <div class="trust"><span><b>★★★★★</b> 612 Google reviews</span><span>CSLB Lic. #1031139</span><span>Serving Murrieta, Temecula &amp; SW Riverside County.</span></div>
     </form>
 
     <!-- ─── LOADING ─── -->
