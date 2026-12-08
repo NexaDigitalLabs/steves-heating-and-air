@@ -7,11 +7,55 @@
     }
   ],
   "redirects": [
-    { "source": "/blog", "destination": "/", "statusCode": 301 },
-    { "source": "/blog/(.*)", "destination": "/", "statusCode": 301 },
-    { "source": "/services/residential-refrigeration/:path*", "destination": "/services/", "statusCode": 301 },
-    { "source": "/services/commercial-refrigeration/:path*", "destination": "/services/", "statusCode": 301 },
-    { "source": "/services/water-heaters/:path*", "destination": "/services/", "statusCode": 301 },
-    { "source": "/services/energy-audits/:path*", "destination": "/services/", "statusCode": 301 }
+    {
+      "source": "/blog",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/(.*)",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/residential-refrigeration",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/residential-refrigeration/(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-refrigeration",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/commercial-refrigeration/(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/water-heaters",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/water-heaters/(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/energy-audits",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/energy-audits/(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    }
   ]
 }
