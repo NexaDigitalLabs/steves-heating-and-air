@@ -10,7 +10,7 @@ Marketing site + lead-gen tooling for **Steve's Air Conditioning & Heating** (Mu
 
 - **Phone:** (951) 634-3233 — hardcoded in chat fallback responses and across `public/`. Grep both directories if it ever changes.
 - **Owner email:** stevesac_6708@yahoo.com — used in lead routing; Steve's wife is the primary recipient for `/diagnose` submissions.
-- **Credentials:** NATE-certified. **612 five-star Google reviews** (as of last update — feel free to refresh from the live profile if a section calls for it).
+- **Credentials:** CSLB-licensed (C-20). Not NATE-certified (Steve, 2026-12-08): never claim it. **612 five-star Google reviews** (as of last update — feel free to refresh from the live profile if a section calls for it).
 - **Service area:** Murrieta, Temecula, Wildomar, Lake Elsinore, Menifee, Canyon Lake, Sun City, Winchester, French Valley, Perris.
 
 ### Service Area Business (SAB) rules — hard
@@ -93,7 +93,8 @@ Removed on 2026-12-04 (duplicate AI posts from the old n8n pipeline). `vercel.js
 ### Facts that must stay true
 
 - License: CSLB #1031139 (C-20). Shown in every footer, the homepage trust row and the homepage `HVACBusiness` schema.
-- Experience: say "20+ years of HVAC experience". Don't claim the business has served a given city for 20 years, or a founding year, until Steve confirms one.
+- Experience: say "23 years of HVAC experience" (23 years in the trade). Don't claim the business has served a given city for that long, or a founding year, until Steve confirms one.
+- Never promise same-day service or a response time; emergency service is "with exceptions". Free estimates are for new equipment only. Hours: Mon–Fri 8–6, Sat 8–3, Sun closed. Not offered: refrigeration, water heaters, energy audits.
 - Schema: one `HVACBusiness` entity (`/#business`) on the homepage. Other pages use `Service` blocks whose `provider` is `{"@id": ".../#business"}`; don't add per-page business entities or ratings.
 
 ### Serverless functions (`api/`)
