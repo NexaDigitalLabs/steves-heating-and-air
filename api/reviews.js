@@ -9,7 +9,7 @@ import { getLocation, getReviewsPage } from './_gbp.js';
 // HENDO's manager account, which holds Steve's location for the reviews API.
 // Found by api/_gbp.js findAccountForLocation() on 2026-12-09.
 const ACCOUNT_ID = process.env.GBP_ACCOUNT_ID || '112884074543921232687';
-const SHOW = 9;
+const SHOW = 12;
 
 const STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
