@@ -8,6 +8,18 @@
   ],
   "redirects": [
     {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "steves-heating-and-air.vercel.app" }],
+      "destination": "https://stevesairconditioningandheating.com/:path",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.stevesairconditioningandheating.com" }],
+      "destination": "https://stevesairconditioningandheating.com/:path*",
+      "statusCode": 301
+    },
+    {
       "source": "/review",
       "destination": "https://search.google.com/local/writereview?placeid=ChIJBx39ybWM3KgRjI2qtZ46zjo",
       "permanent": false

@@ -10,8 +10,8 @@
   <meta property="og:title" content="Customer Reviews | Steve&#39;s Air Conditioning &amp; Heating"/>
   <meta property="og:description" content="Read 612+ five-star reviews from Murrieta, Temecula, and Southwest Riverside County homeowners. Steve's Air Conditioning &amp; Heating &mdash; honest HVAC, no upsells, 20+ years local."/>
   <meta property="og:type" content="website"/>
-  <meta property="og:url" content="https://steves-heating-and-air.vercel.app/reviews/"/>
-  <link rel="canonical" href="https://steves-heating-and-air.vercel.app/reviews/"/>
+  <meta property="og:url" content="https://stevesairconditioningandheating.com/reviews/"/>
+  <link rel="canonical" href="https://stevesairconditioningandheating.com/reviews/"/>
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png"/>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
 
@@ -31,7 +31,7 @@
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "@id": "https://steves-heating-and-air.vercel.app/#business",
+  "@id": "https://stevesairconditioningandheating.com/#business",
   "name": "Steve's Air Conditioning & Heating",
   "aggregateRating": {
     "@type": "AggregateRating",

@@ -1,5 +1,5 @@
 # Steve's Air Conditioning & Heating
-# https://steves-heating-and-air.vercel.app/
+# https://stevesairconditioningandheating.com/
 
 User-agent: *
 Allow: /
@@ -21,4 +21,4 @@ User-agent: CCBot
 Allow: /
 
 # Sitemap
-Sitemap: https://steves-heating-and-air.vercel.app/sitemap.xml
+Sitemap: https://stevesairconditioningandheating.com/sitemap.xml
