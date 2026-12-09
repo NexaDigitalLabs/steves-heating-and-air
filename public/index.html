@@ -886,6 +886,7 @@
     .faq-item summary:hover { background: rgba(66,133,244,.08); }
     .faq-item summary::after { content: '+'; font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--blueAcc); transition: transform .2s ease; flex-shrink: 0; line-height: 1; }
     .faq-item[open] summary::after { content: '−'; }
+    .faq-item:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); } /* lone last question sits centered */
     .faq-body { padding: 0 28px 24px; color: var(--light); line-height: 1.7; font-size: .98rem; }
     .faq-cta { text-align: center; margin-top: 40px; }
     .faq-cta p { color: var(--muted); margin-bottom: 16px; font-size: 1rem; }
@@ -1677,6 +1678,7 @@
       .faq-sec .faq-container { padding: 0 20px; }
       .faq-list { grid-template-columns: 1fr; gap: 12px; }
       .faq-item summary { padding: 18px 20px; font-size: 1.15rem; }
+      .faq-item:last-child:nth-child(odd) { width: auto; justify-self: stretch; }
       .faq-item summary { padding: 18px 20px; font-size: 1.15rem; }
       .faq-body { padding: 0 20px 20px; }
       .ft-nap { padding: 22px 20px; }
