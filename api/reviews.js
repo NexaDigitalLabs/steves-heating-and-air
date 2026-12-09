@@ -57,7 +57,7 @@ export default async function handler(req, res) {
       count: Number(page.totalReviewCount) || null,
       rating: Number(page.averageRating) || null,
       mapsUri: loc?.metadata?.mapsUri || null,
-      reviewUri: 'https://g.page/r/CYyNqrWeOs46EBM/review',
+      reviewUri: 'https://search.google.com/local/writereview?placeid=ChIJBx39ybWM3KgRjI2qtZ46zjo',
       reviews,
       updated: new Date().toISOString(),
     });
