@@ -8,6 +8,11 @@
   ],
   "redirects": [
     {
+      "source": "/review",
+      "destination": "https://g.page/r/CYyNqrWeOs46EBM/review",
+      "permanent": false
+    },
+    {
       "source": "/blog",
       "destination": "/",
       "statusCode": 301
