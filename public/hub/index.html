@@ -35,7 +35,6 @@
   .topnav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
   .topnav button{color:#CBD5E1;background:none;border:0;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
   .topnav button.on{color:#fff;background:#1E293B;font-weight:600}
-  .who{font-size:13px;color:#CBD5E1}
   .alertsBtn{font-size:13px;font-weight:600;color:#fff;background:none;border:1px solid #334155;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
   .alertsBtn.on{background:#1E293B}
 
@@ -184,7 +183,7 @@
     header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;gap:10px}
     .brand{font-size:17px}
     .brand .long,.boxhead .long{display:none}.brand .short,.boxhead .short{display:inline}
-    .topnav,.who{display:none}
+    .topnav{display:none}
     .alertsBtn{margin-left:auto}
     main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));gap:14px}
     .hello h1{font-size:24px}
@@ -244,7 +243,6 @@
 <header>
   <div class="brand"><span class="long">Steve's Air Conditioning &amp; Heating</span><span class="short">Steve's AC &amp; Heating</span></div>
   <nav class="topnav" id="topTabs" aria-label="Sections"></nav>
-  <span class="who" id="who"></span>
   <button class="alertsBtn" id="alertsBtn" type="button" data-tab="alerts">Alerts</button>
 </header>
 <main id="main"><p class="muted">Loading…</p></main>

@@ -18,6 +18,7 @@
   const WEBSITE = ['quote', 'photo_video', 'chat'];
   const isMsg = (c) => c.channel === 'facebook' || c.channel === 'instagram';
   const TABS = [['overview', 'Overview'], ['leads', 'Leads'], ['website', 'Website']];
+  const TOP_TABS = [...TABS, ['posts', 'Posts']]; // desktop header matches mockup A; phone keeps the Hybrid phone's 3 tabs
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
 
   async function api(a, opts = {}) {
@@ -66,7 +67,7 @@
   // ── state ─────────────────────────────────────────────────────────────────
   const qs = new URLSearchParams(location.search);
   const S = {
-    tab: ['overview', 'leads', 'website', 'alerts', 'numbers'].includes(qs.get('tab')) ? qs.get('tab') : 'overview',
+    tab: ['overview', 'leads', 'website', 'posts', 'alerts', 'numbers'].includes(qs.get('tab')) ? qs.get('tab') : 'overview',
     ch: 'all', status: 'all', q: '',
     feed: null, website: null, prefs: null,
     open: null, thread: null, sending: false,
@@ -74,11 +75,10 @@
 
   // ── header + tabs ─────────────────────────────────────────────────────────
   function renderTabs() {
-    const html = TABS.map(([k, l]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
-    $('topTabs').innerHTML = html;
-    $('bottomTabs').innerHTML = html;
+    const btns = (list) => list.map(([k, l]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+    $('topTabs').innerHTML = btns(TOP_TABS);
+    $('bottomTabs').innerHTML = btns(TABS);
     $('alertsBtn').classList.toggle('on', S.tab === 'alerts');
-    $('who').textContent = S.feed ? S.feed.me.name : '';
   }
 
   // ── Overview (mockup A) ───────────────────────────────────────────────────
@@ -280,6 +280,11 @@
       <div class="card"><div class="soon">Not connected yet. Once it is, every job Steve approves in SocialMob lands here, sorted by service and city, with its photos, a write-up for the website, and Approve / Skip buttons.</div></div>`;
   }
 
+  function renderPosts() {
+    return `<div class="pagehead"><div><h1>Posts</h1><div class="sub">Facebook and Instagram posts for Steve's pages.</div></div></div>
+      <div class="card"><div class="soon">Not connected yet. Once it is, posts made in SocialMob for Steve's pages show here.</div></div>`;
+  }
+
   // ── Google numbers (linked from "Where leads came from") ─────────────────
   function change(p) {
     if (!p.before) return '';
@@ -377,7 +382,7 @@
   function render() {
     renderTabs();
     if (S.feed) {
-      const views = { overview: renderOverview, leads: renderLeads, website: renderWebsite, numbers: renderNumbers, alerts: renderAlerts };
+      const views = { overview: renderOverview, leads: renderLeads, website: renderWebsite, posts: renderPosts, numbers: renderNumbers, alerts: renderAlerts };
       const main = $('main');
       const full = S.tab === 'leads' && wide();
       main.style.maxWidth = full ? 'none' : '';
