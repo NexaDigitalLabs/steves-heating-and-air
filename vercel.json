@@ -73,6 +73,166 @@
       "source": "/services/energy-audits/(.*)",
       "destination": "/services/",
       "statusCode": 301
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact/",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects",
+      "destination": "/our-work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects/:slug*",
+      "destination": "/our-work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/residential-hvac",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/hvac-repair",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/hvac-installation",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/mini-split",
+      "destination": "/services/ductless-mini-splits/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/air-quality",
+      "destination": "/services/air-quality-control/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/hepa-air-filtration-systems",
+      "destination": "/services/air-quality-control/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/ventilation",
+      "destination": "/services/air-quality-control/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/airflow-issues",
+      "destination": "/services/ductwork/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/ducting",
+      "destination": "/services/ductwork/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/murrieta-ca",
+      "destination": "/murrieta/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/temecula-ca",
+      "destination": "/temecula/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/menifee-ca",
+      "destination": "/menifee/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/wildomar-ca",
+      "destination": "/wildomar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/lake-elsinore-ca",
+      "destination": "/lake-elsinore/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/romoland-ca",
+      "destination": "/romoland/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/homeland-ca",
+      "destination": "/homeland/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/hemet-ca",
+      "destination": "/hemet/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/perris-ca",
+      "destination": "/perris/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/moreno-valley-ca",
+      "destination": "/moreno-valley/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/riverside-ca",
+      "destination": "/riverside/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/corona-ca",
+      "destination": "/corona/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/san-bernardino-ca",
+      "destination": "/san-bernardino/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/anza-ca",
+      "destination": "/anza/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/aguanga-ca",
+      "destination": "/aguanga/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/rainbow-ca",
+      "destination": "/rainbow/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/fallbrook-ca",
+      "destination": "/fallbrook/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas",
+      "destination": "/service-area/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service-areas/:rest*",
+      "destination": "/service-area/",
+      "statusCode": 301
     }
   ]
 }
