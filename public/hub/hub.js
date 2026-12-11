@@ -507,7 +507,7 @@
   // ── events ────────────────────────────────────────────────────────────────
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tab]');
-    if (t) return setTab(t.dataset.tab);
+    if (t) { e.preventDefault(); return setTab(t.dataset.tab); }
     const o = e.target.closest('[data-open]');
     if (o) return openConv(Number(o.dataset.open));
     const ch = e.target.closest('[data-ch]');

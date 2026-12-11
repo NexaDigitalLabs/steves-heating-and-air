@@ -29,8 +29,9 @@
 
   /* header (Hybrid) */
   header{position:sticky;top:0;z-index:5;background:#0F172A;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 32px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
-  .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px}
-  .brand .short,.boxhead .short{display:none}
+  .brand{display:flex;align-items:center;line-height:0}
+  .brand img{height:64px;width:auto;display:block}
+  .boxhead .short{display:none}
   .back:focus:not(:focus-visible),.close:focus:not(:focus-visible){outline:none}
   .topnav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
   .topnav button{color:#CBD5E1;background:none;border:0;padding:10px 14px;border-radius:8px;font-size:14px;cursor:pointer}
@@ -234,8 +235,8 @@
     .qjob .ph{width:76px;height:64px}
     .qbtn.plain{margin-left:0}
     header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;gap:10px}
-    .brand{font-size:17px}
-    .brand .long,.boxhead .long{display:none}.brand .short,.boxhead .short{display:inline}
+    .brand img{height:48px}
+    .boxhead .long{display:none}.boxhead .short{display:inline}
     .topnav{display:none}
     .alertsBtn{margin-left:auto}
     main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));gap:14px}
@@ -294,7 +295,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><span class="long">Steve's Air Conditioning &amp; Heating</span><span class="short">Steve's AC &amp; Heating</span></div>
+  <a class="brand" href="/hub/" data-tab="overview"><img src="/images/logo.png" alt="Steve's Air Conditioning &amp; Heating" width="394" height="130"></a>
   <nav class="topnav" id="topTabs" aria-label="Sections"></nav>
   <button class="alertsBtn" id="alertsBtn" type="button" data-tab="alerts">Alerts</button>
 </header>
