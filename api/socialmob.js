@@ -7,11 +7,16 @@
 // here as SOCIALMOB_SIGNING_SECRET). Anything without a valid signature is refused.
 // The hourly catch-up in api/hub-sync.js fetches anything this missed.
 //
+// The same connection also brings jobs for the Our Work page:
+// { type: "job", action: "upsert" | "remove", job } (api/_jobs.js; spec in
+// Github Clones/socialmob-website-jobs-handoff.md).
+//
 // Web-style handler (Request -> Response) because the signature needs the exact
 // raw body, before any JSON parsing.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { storeSocialMobItem } from './_hub.js';
+import { storeJob } from './_jobs.js';
 
 function validSignature(raw, header) {
   const secret = process.env.SOCIALMOB_SIGNING_SECRET;
@@ -32,6 +37,16 @@ export async function POST(request) {
   }
   let body;
   try { body = JSON.parse(raw); } catch { return json(400, { error: 'Bad JSON' }); }
+  if (body?.type === 'job') {
+    try {
+      const r = await storeJob(body);
+      if (r.error) return json(400, { error: r.error });
+      return json(200, { ok: true, result: r.result });
+    } catch (err) {
+      console.error('[socialmob] job failed', err?.message || err);
+      return json(500, { error: 'Could not store the job' });
+    }
+  }
   if (body?.type !== 'message') return json(200, { ok: true, ignored: true });
 
   try {

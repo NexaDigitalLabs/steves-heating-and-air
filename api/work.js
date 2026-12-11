@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { db, siteOrigin } from './_hub.js';
+import { smallPhoto } from './_jobs.js';
 
 const CITY_PAGES = new Set([
   'aguanga', 'anza', 'canyon-lake', 'corona', 'fallbrook', 'french-valley', 'hemet', 'homeland', 'lake-elsinore',
@@ -133,7 +134,7 @@ function jobPage(j) {
     ${paras.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
     <div class="ow-tags">${j.service ? `<span>${esc(j.service)}</span>` : ''}${j.city ? (CITY_PAGES.has(cs) ? `<a href="/${cs}/">More about HVAC service in ${esc(j.city)} →</a>` : `<span>${esc(j.city)}</span>`) : ''}</div>
   </div>
-  ${rest.length || video ? `<div class="ow-gallery">${rest.map((p, i) => `<img src="${esc(p)}" alt="${title}, photo ${i + 2}" loading="lazy"/>`).join('')}${video ? `<video src="${esc(video)}" controls preload="metadata" playsinline></video>` : ''}</div>` : ''}
+  ${rest.length || video ? `<div class="ow-gallery">${rest.map((p, i) => `<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(smallPhoto(p))}" alt="${title}, photo ${i + 2}" loading="lazy"/></a>`).join('')}${video ? `<video src="${esc(video)}" controls preload="metadata" playsinline></video>` : ''}</div>` : ''}
   </div>
 </article>` + ctaBand + bottom;
 }
@@ -165,7 +166,7 @@ export default async function handler(req, res) {
       return res.status(200).json({
         jobs: (data || []).filter((j) => j.slug).map((j) => ({
           url: `/our-work/${j.slug}/`, title: j.title, service: j.service, city: j.city,
-          cover: coverOf(j), date: longDate(jobDate(j)), excerpt: excerpt(j, 140),
+          cover: smallPhoto(coverOf(j)), date: longDate(jobDate(j)), excerpt: excerpt(j, 140),
         })),
       });
     }

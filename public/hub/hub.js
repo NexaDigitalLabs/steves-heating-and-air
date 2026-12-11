@@ -285,8 +285,10 @@
   // The card already shows the city under the name, so drop a trailing ", City".
   const cardName = (j) => { const t = j.title || j.service || 'Job'; return j.city ? t.replace(new RegExp(',\\s*' + j.city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), '') : t; };
   const photosOf = (j) => (Array.isArray(j.photos) ? j.photos : []);
+  // Card-size copy of photo i (640 px), when the server made one.
+  const thumbOf = (j, i) => (Array.isArray(j.thumbs) && j.thumbs[i]) || photosOf(j)[i];
   const mediaLine = (j) => { const n = photosOf(j).length; return j.video_url && !n ? '1 video' : n + ' photo' + (n === 1 ? '' : 's') + (j.video_url ? ' · 1 video' : ''); };
-  const edit = (j) => ({ title: j.title, write_up: j.write_up || '', cover_index: j.cover_index || 0, ...(S.jobEdits[j.id] || {}) });
+  const edit = (j) => ({ title: j.title, write_up: j.write_up || '', city: j.city || '', cover_index: j.cover_index || 0, ...(S.jobEdits[j.id] || {}) });
   const jobOk = (j) => {
     const f = S.jobF;
     if (f.service && j.service !== f.service) return false;
@@ -315,7 +317,7 @@
     const note = '<div class="qnote">Every job approved in SocialMob lands here, already sorted by service and city.</div>';
     const empty = { waiting: 'Nothing waiting right now.', approved: 'No jobs on the website yet.', skipped: 'No skipped jobs.' }[S.jobView];
     const cards = list.length ? list.map((j) => {
-      const p = photosOf(j), cover = p[j.cover_index] || p[0];
+      const p = photosOf(j), cover = p[j.cover_index] ? thumbOf(j, j.cover_index) : thumbOf(j, 0);
       const badge = { waiting: ['#FEF3C7', '#92400E', 'Waiting'], approved: ['#D1FAE5', '#065F46', 'On website'], skipped: ['#F3F4F6', '#374151', 'Skipped'] }[j.status];
       return `<button type="button" class="qjob ${j.id === S.jobSel ? 'on' : ''}" data-job="${j.id}">
         <span class="ph"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}>${cover ? '' : (j.video_url ? 'video' : 'photo')}</span>
@@ -327,9 +329,13 @@
 
   function renderJob(j) {
     const e = edit(j), p = photosOf(j);
-    const pics = p.length ? p.map((u, i) => `<button type="button" class="qpic ${i === e.cover_index ? 'cover' : ''}" data-cover="${i}" style="background-image:url('${esc(u)}')" aria-label="Use photo ${i + 1} as the cover" aria-pressed="${i === e.cover_index}">${i === e.cover_index ? '<span>Cover photo</span>' : ''}</button>`).join('')
+    const pics = p.length ? p.map((u, i) => `<button type="button" class="qpic ${i === e.cover_index ? 'cover' : ''}" data-cover="${i}" style="background-image:url('${esc(thumbOf(j, i))}')" aria-label="Use photo ${i + 1} as the cover" aria-pressed="${i === e.cover_index}">${i === e.cover_index ? '<span>Cover photo</span>' : ''}</button>`).join('')
       : '<div class="qpic cover"><span>No photos</span></div>';
-    const chips = [j.service && `Service: ${j.service}`, j.city && `City: ${j.city}`, j.city && `Also shows on the ${j.city} page`].filter(Boolean);
+    const chips = [j.service && `Service: ${j.service}`, e.city && `Also shows on the ${e.city} page`].filter(Boolean);
+    const cl = (S.jobs && S.jobs.cities) || { main: [], more: [] };
+    const city = `<div class="fl"><span>City${e.city ? '' : ' <span class="need">· pick one so it also shows on that city\'s page</span>'}</span>
+        <div class="qcity">${cl.main.map((c) => `<button type="button" data-city="${esc(c)}" class="${c === e.city ? 'on' : ''}" aria-pressed="${c === e.city}">${esc(c)}</button>`).join('')}
+        <select id="jobCityMore" aria-label="More cities"><option value="">More cities…</option>${cl.more.map((c) => `<option ${c === e.city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div>`;
     const decided = j.decided_by ? `<span class="muted">${j.status === 'approved' ? 'Approved' : 'Skipped'} by ${esc(j.decided_by)} · ${esc(day(j.decided_at))}</span>` : '';
     const buttons = j.status === 'waiting'
       ? `<button type="button" class="qbtn red" data-jact="approved">Approve for website</button><button type="button" class="qbtn" data-jact="preview">Preview page</button><button type="button" class="qbtn plain" data-jact="skipped">Skip this job</button>`
@@ -337,6 +343,7 @@
     return `<div class="qedit">
       <div class="qpics">${pics}</div>
       <label class="fl">Page title<input id="jobTitle" value="${esc(e.title)}" maxlength="120"></label>
+      ${city}
       <div class="qtwo">
         <div class="fl">Social caption (already posted)<div class="cap">${esc(j.social_caption || '—')}</div></div>
         <label class="fl">Website write-up (written for the site)<textarea id="jobWrite" rows="6" maxlength="3000">${esc(e.write_up)}</textarea></label>
@@ -353,7 +360,7 @@
       ${cover ? `<img src="${esc(cover)}" alt="">` : ''}
       <h2>${esc(e.title || 'Untitled job')}</h2>
       ${(e.write_up || '').split(/\n+/).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('')}
-      ${p.length > 1 ? `<div class="pvmore">${p.filter((_, i) => i !== e.cover_index).map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}</div>`;
+      ${p.length > 1 ? `<div class="pvmore">${p.map((_, i) => i).filter((i) => i !== e.cover_index).map((i) => `<img src="${esc(thumbOf(j, i))}" alt="">`).join('')}</div>` : ''}</div>`;
     d.showModal();
   }
 
@@ -528,6 +535,8 @@
     }
     const cv = e.target.closest('[data-cover]');
     if (cv && S.jobSel) { S.jobEdits[S.jobSel] = { ...(S.jobEdits[S.jobSel] || {}), cover_index: Number(cv.dataset.cover) }; return render(); }
+    const cb = e.target.closest('[data-city]');
+    if (cb && S.jobSel) { S.jobEdits[S.jobSel] = { ...(S.jobEdits[S.jobSel] || {}), city: cb.dataset.city }; return render(); }
     const ja = e.target.closest('[data-jact]');
     if (ja) {
       const k = ja.dataset.jact;
@@ -581,6 +590,7 @@
   document.addEventListener('change', async (e) => {
     const jf = e.target.closest('select[data-jf]');
     if (jf) { S.jobF[jf.dataset.jf] = jf.value; return render(); }
+    if (e.target.id === 'jobCityMore' && S.jobSel && e.target.value) { S.jobEdits[S.jobSel] = { ...(S.jobEdits[S.jobSel] || {}), city: e.target.value }; return render(); }
     const box = e.target.closest('input[data-src]');
     if (!box) return;
     const src = S.prefs.sources.find((s) => s.key === box.dataset.src);

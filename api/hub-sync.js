@@ -2,6 +2,7 @@
 //
 //  1. SocialMob catch-up: Facebook / Instagram messages the live relay
 //     (api/socialmob.js) missed. Anything older than 2 hours is stored quietly.
+//  1b. SocialMob jobs for the Our Work queue that the push missed (api/_jobs.js).
 //  2. New Google reviews → saved, and an alert ("google_review" switch). The very
 //     first run only saves, so nobody gets 600 alerts.
 //  3. Once a day: Google Business Profile daily numbers (calls, website clicks,
@@ -16,6 +17,7 @@
 import { alert, currentUser, db, getState, setState, socialmob, storeSocialMobItem } from './_hub.js';
 import { getDailySeries, getReviewsPage, getSearchKeywords } from './_gbp.js';
 import { gaReady, getWebsiteSummary } from './_ga.js';
+import { storeJob } from './_jobs.js';
 
 const ACCOUNT_ID = process.env.GBP_ACCOUNT_ID || '112884074543921232687';
 const STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
@@ -42,6 +44,28 @@ async function socialmobCatchUp() {
     if (items.length < 500) break;
   }
   return `${stored} new`;
+}
+
+async function socialmobJobs() {
+  if (!process.env.SOCIALMOB_WEBSITE_KEY) return 'skipped: no SocialMob key yet';
+  let since = (await getState('socialmob_jobs_since')) || new Date(Date.now() - 30 * 86400_000).toISOString();
+  const tally = {};
+  for (let page = 0; page < 5; page++) {
+    const r = await socialmob(`/api/website/jobs?since=${encodeURIComponent(since)}`);
+    if (r.status === 404 && !r.body?.items) return 'not offered by SocialMob yet';
+    if (!r.ok) throw new Error(`jobs feed ${r.status}: ${r.body?.error || ''}`);
+    const items = r.body.items || [];
+    // One at a time; a job that fails stops here so the next run tries it again.
+    for (const item of items) {
+      const { result } = await storeJob({ type: 'job', ...item });
+      tally[result] = (tally[result] || 0) + 1;
+    }
+    const next = r.body.next_since || r.body.nextSince;
+    if (next) since = next;
+    await setState('socialmob_jobs_since', since);
+    if (items.length < 100) break;
+  }
+  return Object.entries(tally).map(([k, n]) => `${n} ${k}`).join(', ') || 'none';
 }
 
 async function reviews() {
@@ -139,7 +163,7 @@ export default async function handler(req, res) {
   if (!cronOk && !(await currentUser(req).catch(() => null))) return res.status(401).json({ error: 'Unauthorized' });
 
   const out = {};
-  for (const [name, fn] of Object.entries({ socialmob: socialmobCatchUp, reviews, google: dailyGoogle, analytics, cleanup })) {
+  for (const [name, fn] of Object.entries({ socialmob: socialmobCatchUp, jobs: socialmobJobs, reviews, google: dailyGoogle, analytics, cleanup })) {
     try {
       out[name] = await fn();
     } catch (err) {

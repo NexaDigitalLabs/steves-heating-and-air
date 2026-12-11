@@ -10,6 +10,7 @@ import {
   ALERT_SOURCES, CHANNEL_LABEL, alert, clearCookie, currentUser, db, escapeHtml, hashToken,
   getState, hubOrigin, newToken, sendEmail, sessionCookie, socialmob, storeSocialMobItem,
 } from './_hub.js';
+import { CITIES, MAIN_CITIES, MORE_CITIES, cityOf, smallPhoto } from './_jobs.js';
 import { getReviewsPage } from './_gbp.js';
 
 const PUBLIC_ACTIONS = new Set(['login-request', 'login']);
@@ -321,7 +322,7 @@ async function websiteQueue() {
     items: (data || []).map((j) => ({
       id: j.id,
       label: [j.service, j.city].filter(Boolean).join(', '),
-      photo: Array.isArray(j.photos) ? j.photos[j.cover_index] || j.photos[0] || null : null,
+      photo: Array.isArray(j.photos) ? smallPhoto(j.photos[j.cover_index] || j.photos[0] || null) : null,
     })),
   };
 }
@@ -331,7 +332,8 @@ async function jobs(req, res) {
     .order('taken_at', { ascending: false, nullsFirst: false }).limit(500);
   if (tableMissing(error)) return res.status(200).json({ connected: false, jobs: [] });
   if (error) throw error;
-  return res.status(200).json({ connected: true, jobs: data || [] });
+  const list = (data || []).map((j) => ({ ...j, thumbs: Array.isArray(j.photos) ? j.photos.map(smallPhoto) : [] }));
+  return res.status(200).json({ connected: true, jobs: list, cities: { main: MAIN_CITIES, more: MORE_CITIES } });
 }
 
 async function jobDecide(req, res, user) {
@@ -344,8 +346,13 @@ async function jobDecide(req, res, user) {
   // Edits made before approving are saved with it.
   if (typeof req.body.title === 'string') patch.title = req.body.title.trim().slice(0, 120);
   if (typeof req.body.write_up === 'string') patch.write_up = req.body.write_up.trim().slice(0, 3000);
+  if (typeof req.body.city === 'string') {
+    patch.city = cityOf(req.body.city);
+    if (req.body.city.trim() && !patch.city) return res.status(400).json({ error: `Pick one of: ${CITIES.join(', ')}.` });
+  }
   if (Number.isInteger(req.body.cover_index) && req.body.cover_index >= 0 && req.body.cover_index < 50) patch.cover_index = req.body.cover_index;
   if (status === 'approved' && !String(patch.title ?? 'x').trim()) return res.status(400).json({ error: 'Give it a page title first.' });
+  if (status === 'approved' && 'city' in patch && !patch.city) return res.status(400).json({ error: 'Pick the city first.' });
   if (status === 'approved') {
     // Its web address is fixed the first time it's approved, so links never break.
     const { data: cur } = await db().from('hub_web_jobs').select('slug, title, published_at').eq('id', id).maybeSingle();
