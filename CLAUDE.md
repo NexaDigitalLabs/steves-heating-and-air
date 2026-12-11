@@ -120,12 +120,8 @@ Single source of truth for the chatbot — business info, hours, services, FAQs,
 - **Resilience on failure.** `quote.js` and `diagnose.js` deliberately return 200 to the user even when downstream sends fail, so the customer-facing flow never breaks. Failures are logged; don't change this to leak errors to the customer without a deliberate decision.
 - **Vercel function body limit.** 4.5 MB. Videos must go through `get-upload-url.js` → Cloudflare R2. Photos under that limit are OK as base64.
 - **Phone number `(951) 634-3233` is hardcoded** as a fallback in chat error responses. If the business phone changes, grep for it across `api/` and `public/`.
-- **The chatbot widget doesn't currently forward `page-context` to `/api/chat`** — the meta tag is set on every non-homepage page and the API accepts a `pageContext` parameter, but `public/assets/chatbot.js` only sends `{ messages }`. This is a logged bug; see "Known issues" below.
+- **Chat page context:** `chatbot.js` reads `<meta name="page-context">` and sends it as `pageContext`. For `service:` pages the slug must equal an `id` in `knowledge-base.json` `services`, or the service details aren't found.
 
 ## Planned: Steve's analytics dashboard
 
 Goal: one login-protected page where Steve sees where his business comes from, instead of logging into several sites. A nightly Vercel cron pulls GA4 (Data API, service account as Viewer on property G-DDQK4ZZJT0) and Google Business Profile (Performance API: calls, direction requests, website clicks, search terms; reviews, which also replaces the hard-coded "612" review count) into Supabase, next to the `leads` table. Not built yet. Needs manager access to Steve's GBP and the GBP API access HENDO already has on one of his Google Cloud projects (possibly Henderson Family Realty's).
-
-## Known issues to revisit
-
-- **chatbot.js page-context wiring gap.** Frontend sets the `<meta name="page-context">` tag on every non-homepage page, and `api/chat.js` is fully wired to accept and sanitize it, but `public/assets/chatbot.js` doesn't read the meta tag or include `pageContext` in the POST body. Result: per-page context never reaches the model. Fix is small (read the meta tag in the chatbot init, include it in fetch body) but should be its own commit with localhost:3000 verification before pushing.
