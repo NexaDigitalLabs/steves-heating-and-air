@@ -8,7 +8,7 @@
 
 import {
   ALERT_SOURCES, CHANNEL_LABEL, alert, clearCookie, currentUser, db, escapeHtml, hashToken,
-  hubOrigin, newToken, sendEmail, sessionCookie, socialmob, storeSocialMobItem,
+  getState, hubOrigin, newToken, sendEmail, sessionCookie, socialmob, storeSocialMobItem,
 } from './_hub.js';
 import { getReviewsPage } from './_gbp.js';
 
@@ -89,23 +89,56 @@ async function login(req, res) {
 // ── Leads ───────────────────────────────────────────────────────────────────
 const CONV_FIELDS = 'id, channel, customer_name, customer_handle, phone, email, place, summary, status, done_by, done_at, can_reply_until, last_message_at, created_at';
 
+// Six in the evening yesterday, Pacific time ("since last night").
+function lastNight() {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(new Date());
+  const h = Number(parts.find((p) => p.type === 'hour').value);
+  const m = Number(parts.find((p) => p.type === 'minute').value);
+  return new Date(Date.now() - ((h + 6) * 60 + m) * 60_000);
+}
+
 async function feed(req, res, user) {
-  const [{ data: convs = [] }, { count: newThisWeek }, { count: waiting }, { data: calls = [] }] = await Promise.all([
-    db().from('hub_conversations').select(CONV_FIELDS).order('last_message_at', { ascending: false }).limit(150),
-    db().from('hub_conversations').select('id', { count: 'exact', head: true }).gte('created_at', daysAgo(7).toISOString()),
-    db().from('hub_conversations').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-    db().from('gbp_daily').select('value').eq('metric', 'CALL_CLICKS').gte('day', isoDay(daysAgo(28))),
+  const count = (q) => q.then((r) => r.count || 0);
+  const convCount = () => db().from('hub_conversations').select('id', { count: 'exact', head: true });
+  const [convs, newThisWeek, lastWeek, waiting, sinceNight, calls, conv30, site30, newReviews, reviewSummary] = await Promise.all([
+    db().from('hub_conversations').select(CONV_FIELDS).order('last_message_at', { ascending: false }).limit(150).then((r) => r.data || []),
+    count(convCount().gte('created_at', daysAgo(7).toISOString())),
+    count(convCount().gte('created_at', daysAgo(14).toISOString()).lt('created_at', daysAgo(7).toISOString())),
+    count(convCount().eq('status', 'new')),
+    count(convCount().gte('created_at', lastNight().toISOString())),
+    db().from('gbp_daily').select('day, value').eq('metric', 'CALL_CLICKS').gte('day', isoDay(daysAgo(40))).then((r) => r.data || []),
+    db().from('hub_conversations').select('channel').gte('created_at', daysAgo(30).toISOString()).limit(5000).then((r) => r.data || []),
+    count(db().from('leads').select('id', { count: 'exact', head: true }).gte('created_at', daysAgo(30).toISOString())),
+    count(db().from('gbp_reviews').select('review_id', { count: 'exact', head: true }).gte('created_at', daysAgo(7).toISOString())),
+    getState('gbp_review_summary').catch(() => null),
   ]);
+
+  // Google's numbers lag a few days: "last 7 days" = the 7 newest days it has.
+  const days = [...new Set(calls.map((c) => c.day))].sort().reverse();
+  const last7 = new Set(days.slice(0, 7));
+  const sumCalls = (pred) => calls.filter(pred).reduce((n, c) => n + (c.value || 0), 0);
+  const byChannel = (ch) => conv30.filter((c) => c.channel === ch).length;
+  let reviews = null;
+  try { reviews = reviewSummary ? JSON.parse(reviewSummary) : null; } catch { reviews = null; }
+
   return res.status(200).json({
     me: { name: user.name },
     stats: {
-      newThisWeek: newThisWeek || 0,
-      waiting: waiting || 0,
-      googleCalls28: (calls || []).reduce((n, r) => n + (r.value || 0), 0),
-      googleCallsKnown: (calls || []).length > 0,
+      newThisWeek, lastWeek, waiting, sinceNight,
+      googleCalls7: days.length ? sumCalls((c) => last7.has(c.day)) : null,
+      reviews: reviews ? { ...reviews, newThisWeek: newReviews } : null,
+      websiteVisitors: null, // Google Analytics isn't connected yet
+      websiteQueue: null,    // the Our Work queue isn't connected yet
+      sources30: [
+        { name: 'Google calls', n: days.length ? sumCalls((c) => c.day >= isoDay(daysAgo(30))) : null },
+        { name: 'Website', n: site30 },
+        { name: 'Instagram', n: byChannel('instagram') },
+        { name: 'Messenger', n: byChannel('facebook') },
+      ],
     },
     labels: CHANNEL_LABEL,
-    conversations: convs || [],
+    conversations: convs,
   });
 }
 

@@ -44,6 +44,9 @@ async function socialmobCatchUp() {
 
 async function reviews() {
   const page = await getReviewsPage(ACCOUNT_ID, '', 50);
+  await setState('gbp_review_summary', JSON.stringify({
+    count: Number(page.totalReviewCount) || null, rating: Number(page.averageRating) || null,
+  }));
   const list = page.reviews || [];
   if (!list.length) return 'none';
   const { count: known } = await db().from('gbp_reviews').select('review_id', { count: 'exact', head: true });
