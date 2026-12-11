@@ -384,7 +384,8 @@
   }
   function bars(items, nameOf = (x) => x.name) {
     const max = Math.max(1, ...items.map((x) => x.n));
-    return `<div class="bars">${items.map((x) => `<div class="bar"><span>${esc(nameOf(x))}</span><b>${x.n}</b><i><span style="width:${Math.round((x.n / max) * 100)}%"></span></i></div>`).join('')}</div>`;
+    // x.text replaces the number (e.g. "under 15"); x.rough draws a lighter bar.
+    return `<div class="bars">${items.map((x) => `<div class="bar${x.rough ? ' rough' : ''}"><span>${esc(nameOf(x))}</span><b>${esc(x.text || x.n)}</b><i><span style="width:${Math.round((x.n / max) * 100)}%"></span></i></div>`).join('')}</div>`;
   }
   function renderNumbers() {
     const w = S.website;
@@ -400,7 +401,7 @@
         <div class="stat"><div class="l">Times shown on Google</div><div class="n">${g.views.now.toLocaleString()}</div>${change(g.views)}</div>
       </section>` : '<div class="card"><div class="soon">Google numbers appear after the first nightly update.</div></div>'}
       <section class="cols">
-        <div class="card" style="flex:1 1 360px"><h2>What people searched to find Steve${month ? ' in ' + esc(month) : ''}</h2>${w.keywords.list.length ? bars(w.keywords.list.map((k) => ({ name: k.term, n: k.count != null ? k.count : k.under }))) : '<div class="soon">Search terms appear after the first nightly update.</div>'}</div>
+        <div class="card" style="flex:1 1 360px"><h2>What people searched to find Steve${month ? ' in ' + esc(month) : ''}</h2>${w.keywords.list.length ? bars(w.keywords.list.map((k) => (k.count != null ? { name: k.term, n: k.count } : { name: k.term, n: k.under || 0, text: 'under ' + k.under, rough: true }))) + (w.keywords.list.some((k) => k.count == null) ? '<p class="muted" style="font-size:13px">Google only gives exact counts for searches made 15 or more times in a month. Below that it just says "under 15".</p>' : '') : '<div class="soon">Search terms appear after the first nightly update.</div>'}</div>
         <div class="card" style="flex:1 1 360px"><h2>Website leads, last 30 days: ${w.siteLeads.total}</h2>${w.siteLeads.total ? `<b style="font-size:14px">How they reached out</b>${bars(w.siteLeads.bySource, (x) => SOURCE_NAMES[x.name] || x.name)}<b style="font-size:14px">Page they were on</b>${bars(w.siteLeads.byPage)}` : ''}</div>
       </section>`;
   }

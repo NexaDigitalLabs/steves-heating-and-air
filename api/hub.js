@@ -262,7 +262,8 @@ async function website(req, res) {
 
   const latestMonth = kwRows?.[0]?.month || null;
   const keywords = (kwRows || []).filter((k) => k.month === latestMonth)
-    .sort((a, b) => (b.count ?? b.under ?? 0) - (a.count ?? a.under ?? 0)).slice(0, 10);
+    // Exact counts first; Google's "under N" (count null) rank just below an exact N.
+    .sort((a, b) => (b.count ?? (b.under ?? 0) - 0.5) - (a.count ?? (a.under ?? 0) - 0.5)).slice(0, 10);
 
   const tally = (key) => {
     const m = new Map();
