@@ -113,6 +113,7 @@ async function feed(req, res, user) {
     count(db().from('gbp_reviews').select('review_id', { count: 'exact', head: true }).gte('created_at', daysAgo(7).toISOString())),
     getState('gbp_review_summary').catch(() => null),
   ]);
+  const queue = await websiteQueue();
 
   // Google's numbers lag a few days: "last 7 days" = the 7 newest days it has.
   const days = [...new Set(calls.map((c) => c.day))].sort().reverse();
@@ -129,7 +130,7 @@ async function feed(req, res, user) {
       googleCalls7: days.length ? sumCalls((c) => last7.has(c.day)) : null,
       reviews: reviews ? { ...reviews, newThisWeek: newReviews } : null,
       websiteVisitors: null, // Google Analytics isn't connected yet
-      websiteQueue: null,    // the Our Work queue isn't connected yet
+      websiteQueue: queue,   // null until the hub_web_jobs table exists
       sources30: [
         { name: 'Google calls', n: days.length ? sumCalls((c) => c.day >= isoDay(daysAgo(30))) : null },
         { name: 'Website', n: site30 },
@@ -296,7 +297,55 @@ const ROUTES = {
   'push-unsub': { POST: pushUnsub },
   'test-alert': { POST: testAlert },
   website: { GET: website },
+  jobs: { GET: jobs },
+  'job-decide': { POST: jobDecide },
 };
+
+// ── Our Work page queue (Website tab) ──────────────────────────────────────
+const JOB_FIELDS = 'id, service, city, title, social_caption, write_up, photos, video_url, cover_index, taken_at, status, decided_by, decided_at, created_at';
+const tableMissing = (error) => error && /does not exist|schema cache/i.test(error.message || '');
+
+// For the Overview box: how many are waiting, plus a few covers.
+async function websiteQueue() {
+  const { data, count, error } = await db().from('hub_web_jobs')
+    .select('id, service, city, photos, cover_index', { count: 'exact' })
+    .eq('status', 'waiting').order('taken_at', { ascending: false, nullsFirst: false }).limit(3);
+  if (error) return null;
+  return {
+    count: count || 0,
+    items: (data || []).map((j) => ({
+      id: j.id,
+      label: [j.service, j.city].filter(Boolean).join(', '),
+      photo: Array.isArray(j.photos) ? j.photos[j.cover_index] || j.photos[0] || null : null,
+    })),
+  };
+}
+
+async function jobs(req, res) {
+  const { data, error } = await db().from('hub_web_jobs').select(JOB_FIELDS)
+    .order('taken_at', { ascending: false, nullsFirst: false }).limit(500);
+  if (tableMissing(error)) return res.status(200).json({ connected: false, jobs: [] });
+  if (error) throw error;
+  return res.status(200).json({ connected: true, jobs: data || [] });
+}
+
+async function jobDecide(req, res, user) {
+  const id = Number(req.body?.id);
+  const status = String(req.body?.status || '');
+  if (!id || !['waiting', 'approved', 'skipped'].includes(status)) return res.status(400).json({ error: 'Bad request' });
+  const patch = { status, updated_at: new Date().toISOString() };
+  if (status === 'waiting') Object.assign(patch, { decided_by: null, decided_at: null });
+  else Object.assign(patch, { decided_by: user.name, decided_at: patch.updated_at });
+  // Edits made before approving are saved with it.
+  if (typeof req.body.title === 'string') patch.title = req.body.title.trim().slice(0, 120);
+  if (typeof req.body.write_up === 'string') patch.write_up = req.body.write_up.trim().slice(0, 3000);
+  if (Number.isInteger(req.body.cover_index) && req.body.cover_index >= 0 && req.body.cover_index < 50) patch.cover_index = req.body.cover_index;
+  if (status === 'approved' && !String(patch.title ?? 'x').trim()) return res.status(400).json({ error: 'Give it a page title first.' });
+  const { data, error } = await db().from('hub_web_jobs').update(patch).eq('id', id).select(JOB_FIELDS).maybeSingle();
+  if (error) throw error;
+  if (!data) return res.status(404).json({ error: 'That job is gone.' });
+  return res.status(200).json({ job: data });
+}
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

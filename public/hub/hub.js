@@ -18,7 +18,6 @@
   const WEBSITE = ['quote', 'photo_video', 'chat'];
   const isMsg = (c) => c.channel === 'facebook' || c.channel === 'instagram';
   const TABS = [['overview', 'Overview'], ['leads', 'Leads'], ['website', 'Website']];
-  const TOP_TABS = [...TABS, ['posts', 'Posts']]; // desktop header matches mockup A; phone keeps the Hybrid phone's 3 tabs
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
 
   async function api(a, opts = {}) {
@@ -67,16 +66,17 @@
   // ── state ─────────────────────────────────────────────────────────────────
   const qs = new URLSearchParams(location.search);
   const S = {
-    tab: ['overview', 'leads', 'website', 'posts', 'alerts', 'numbers'].includes(qs.get('tab')) ? qs.get('tab') : 'overview',
+    tab: ['overview', 'leads', 'website', 'alerts', 'numbers'].includes(qs.get('tab')) ? qs.get('tab') : 'overview',
     ch: 'all', status: 'all', q: '',
     feed: null, website: null, prefs: null,
+    jobs: null, jobView: 'waiting', jobSel: null, jobEdits: {}, jobF: { service: '', city: '', taken: '30' },
     open: null, thread: null, sending: false,
   };
 
   // ── header + tabs ─────────────────────────────────────────────────────────
   function renderTabs() {
     const btns = (list) => list.map(([k, l]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
-    $('topTabs').innerHTML = btns(TOP_TABS);
+    $('topTabs').innerHTML = btns(TABS);
     $('bottomTabs').innerHTML = btns(TABS);
     $('alertsBtn').classList.toggle('on', S.tab === 'alerts');
   }
@@ -104,7 +104,7 @@
     const diff = st.newThisWeek - st.lastWeek;
     const diffLine = diff > 0 ? `<div class="s up">${diff} more than last week</div>` : diff < 0 ? `<div class="s down">${-diff} fewer than last week</div>` : '<div class="s">Same as last week</div>';
     const sub = [`${st.sinceNight} new lead${st.sinceNight === 1 ? '' : 's'} since last night`];
-    if (st.websiteQueue != null) sub.push(`${st.websiteQueue} jobs waiting for the website`);
+    if (st.websiteQueue) sub.push(`${st.websiteQueue.count} job${st.websiteQueue.count === 1 ? '' : 's'} waiting for the website`);
     const rv = st.reviews;
     const srcMax = Math.max(1, ...st.sources30.map((s) => s.n || 0));
     const list = f.conversations.slice(0, 8);
@@ -128,8 +128,10 @@
             <button class="link" type="button" data-tab="numbers" style="align-self:flex-start;background:none;border:0;color:#B91C1C;font-weight:600;text-decoration:underline;padding:4px 0;cursor:pointer;font-size:14px">More Google numbers</button>
           </div>
           <div class="card">
-            <div style="display:flex;align-items:center"><h2>Waiting for the website</h2>${st.websiteQueue ? `<span class="countdot">${st.websiteQueue}</span>` : ''}</div>
-            <div class="soon">Jobs approved in SocialMob will wait here for you to put on the Our Work page. Not connected yet.</div>
+            <div style="display:flex;align-items:center"><h2>Waiting for the website</h2>${st.websiteQueue && st.websiteQueue.count ? `<span class="countdot">${st.websiteQueue.count}</span>` : ''}</div>
+            ${st.websiteQueue && st.websiteQueue.items.length
+              ? `<div class="qthumbs">${st.websiteQueue.items.map((j) => `<button type="button" class="qthumb" data-job="${j.id}"${j.photo ? ` style="background-image:url('${esc(j.photo)}')"` : ''}><span>${esc(j.label)}</span></button>`).join('')}</div>`
+              : `<div class="soon">${st.websiteQueue ? 'Nothing waiting. Jobs approved in SocialMob land here for the Our Work page.' : 'Jobs approved in SocialMob will wait here for you to put on the Our Work page. Not connected yet.'}</div>`}
             <button class="darkbtn" type="button" data-tab="website">Review website posts</button>
           </div>
         </div>
@@ -275,14 +277,102 @@
   }
 
   // ── Website (mockup C) ────────────────────────────────────────────────────
+  // ── Website tab = mockup C: the Our Work page queue ─────────────────────
+  const VIEWS = [['waiting', 'Waiting'], ['approved', 'On website'], ['skipped', 'Skipped']];
+  const TAKEN = [['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'Any time']];
+  const jobDate = (j) => j.taken_at || j.created_at;
+  const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // The card already shows the city under the name, so drop a trailing ", City".
+  const cardName = (j) => { const t = j.title || j.service || 'Job'; return j.city ? t.replace(new RegExp(',\\s*' + j.city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), '') : t; };
+  const photosOf = (j) => (Array.isArray(j.photos) ? j.photos : []);
+  const mediaLine = (j) => { const n = photosOf(j).length; return j.video_url && !n ? '1 video' : n + ' photo' + (n === 1 ? '' : 's') + (j.video_url ? ' · 1 video' : ''); };
+  const edit = (j) => ({ title: j.title, write_up: j.write_up || '', cover_index: j.cover_index || 0, ...(S.jobEdits[j.id] || {}) });
+  const jobOk = (j) => {
+    const f = S.jobF;
+    if (f.service && j.service !== f.service) return false;
+    if (f.city && j.city !== f.city) return false;
+    if (f.taken !== 'all' && Date.now() - new Date(jobDate(j)).getTime() > Number(f.taken) * 86400_000) return false;
+    return true;
+  };
+  const opts = (vals, cur, all) => `<option value="">${all}</option>` + vals.map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+
   function renderWebsite() {
-    return `<div class="pagehead"><div><h1>Our Work page</h1><div class="sub">Pick which jobs show on the Our Work page of the website. Nothing goes up until you approve it.</div></div><a href="/our-work/" target="_blank" rel="noopener">View the live page</a></div>
-      <div class="card"><div class="soon">Not connected yet. Once it is, every job Steve approves in SocialMob lands here, sorted by service and city, with its photos, a write-up for the website, and Approve / Skip buttons.</div></div>`;
+    const head = `<div class="pagehead"><div><h1>Our Work page</h1><div class="sub">Pick which jobs show on the Our Work page of the website. Nothing goes up until you approve it.</div></div><a href="/our-work/" target="_blank" rel="noopener">View the live page</a></div>`;
+    if (!S.jobs) return head + '<p class="muted">Loading…</p>';
+    const all = S.jobs.jobs;
+    const uniq = (k) => [...new Set(all.map((j) => j[k]).filter(Boolean))].sort();
+    const shown = all.filter(jobOk);
+    const list = shown.filter((j) => j.status === S.jobView);
+    if (!list.some((j) => j.id === S.jobSel)) S.jobSel = list.length ? list[0].id : null;
+    const sel = list.find((j) => j.id === S.jobSel);
+    const f = S.jobF;
+    const filters = `<div class="qfilters">
+        <div class="seg" role="group" aria-label="Show">${VIEWS.map(([k, l]) => `<button type="button" data-jview="${k}" class="${S.jobView === k ? 'on' : ''}" aria-pressed="${S.jobView === k}">${l} · ${shown.filter((j) => j.status === k).length}</button>`).join('')}</div>
+        <label>Service<select data-jf="service">${opts(uniq('service'), f.service, 'All services')}</select></label>
+        <label>City<select data-jf="city">${opts(uniq('city'), f.city, 'All cities')}</select></label>
+        <label>Taken<select data-jf="taken">${TAKEN.map(([k, l]) => `<option value="${k}" ${f.taken === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div>`;
+    const note = '<div class="qnote">Every job approved in SocialMob lands here, already sorted by service and city.</div>';
+    const empty = { waiting: 'Nothing waiting right now.', approved: 'No jobs on the website yet.', skipped: 'No skipped jobs.' }[S.jobView];
+    const cards = list.length ? list.map((j) => {
+      const p = photosOf(j), cover = p[j.cover_index] || p[0];
+      const badge = { waiting: ['#FEF3C7', '#92400E', 'Waiting'], approved: ['#D1FAE5', '#065F46', 'On website'], skipped: ['#F3F4F6', '#374151', 'Skipped'] }[j.status];
+      return `<button type="button" class="qjob ${j.id === S.jobSel ? 'on' : ''}" data-job="${j.id}">
+        <span class="ph"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}>${cover ? '' : (j.video_url ? 'video' : 'photo')}</span>
+        <span class="tx"><b>${esc(cardName(j))}</b><span>${esc([j.city, day(jobDate(j)), mediaLine(j)].filter(Boolean).join(' · '))}</span></span>
+        <span class="tag" style="background:${badge[0]};color:${badge[1]}">${badge[2]}</span></button>`;
+    }).join('') : `<div class="soon">${S.jobs.connected ? empty : 'Not connected yet. Once SocialMob starts sending jobs, each one Steve approves there shows up here.'}</div>`;
+    return head + filters + `<section class="qcols"><div class="qlist">${cards}${note}</div>${sel ? renderJob(sel) : `<div class="qedit"><div class="soon">Pick a job on the left to see its photos and write-up.</div></div>`}</section>`;
   }
 
-  function renderPosts() {
-    return `<div class="pagehead"><div><h1>Posts</h1><div class="sub">Facebook and Instagram posts for Steve's pages.</div></div></div>
-      <div class="card"><div class="soon">Not connected yet. Once it is, posts made in SocialMob for Steve's pages show here.</div></div>`;
+  function renderJob(j) {
+    const e = edit(j), p = photosOf(j);
+    const pics = p.length ? p.map((u, i) => `<button type="button" class="qpic ${i === e.cover_index ? 'cover' : ''}" data-cover="${i}" style="background-image:url('${esc(u)}')" aria-label="Use photo ${i + 1} as the cover" aria-pressed="${i === e.cover_index}">${i === e.cover_index ? '<span>Cover photo</span>' : ''}</button>`).join('')
+      : '<div class="qpic cover"><span>No photos</span></div>';
+    const chips = [j.service && `Service: ${j.service}`, j.city && `City: ${j.city}`, j.city && `Also shows on the ${j.city} page`].filter(Boolean);
+    const decided = j.decided_by ? `<span class="muted">${j.status === 'approved' ? 'Approved' : 'Skipped'} by ${esc(j.decided_by)} · ${esc(day(j.decided_at))}</span>` : '';
+    const buttons = j.status === 'waiting'
+      ? `<button type="button" class="qbtn red" data-jact="approved">Approve for website</button><button type="button" class="qbtn" data-jact="preview">Preview page</button><button type="button" class="qbtn plain" data-jact="skipped">Skip this job</button>`
+      : `<button type="button" class="qbtn" data-jact="preview">Preview page</button>${decided}<button type="button" class="qbtn plain" data-jact="waiting">${j.status === 'approved' ? 'Take it off the website' : 'Move back to waiting'}</button>`;
+    return `<div class="qedit">
+      <div class="qpics">${pics}</div>
+      <label class="fl">Page title<input id="jobTitle" value="${esc(e.title)}" maxlength="120"></label>
+      <div class="qtwo">
+        <div class="fl">Social caption (already posted)<div class="cap">${esc(j.social_caption || '—')}</div></div>
+        <label class="fl">Website write-up (written for the site)<textarea id="jobWrite" rows="6" maxlength="3000">${esc(e.write_up)}</textarea></label>
+      </div>
+      ${chips.length ? `<div class="qchips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+      <div class="qacts">${buttons}</div>
+    </div>`;
+  }
+
+  function previewJob(j) {
+    const e = edit(j), p = photosOf(j), cover = p[e.cover_index] || p[0];
+    const d = $('jobPreview');
+    d.innerHTML = `<div class="pv"><div class="pvbar"><b>Preview: how it will look on the Our Work page</b><button type="button" class="qbtn" data-jact="close-preview">Close</button></div>
+      ${cover ? `<img src="${esc(cover)}" alt="">` : ''}
+      <h2>${esc(e.title || 'Untitled job')}</h2>
+      ${(e.write_up || '').split(/\n+/).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('')}
+      ${p.length > 1 ? `<div class="pvmore">${p.filter((_, i) => i !== e.cover_index).map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}</div>`;
+    d.showModal();
+  }
+
+  async function loadJobs() {
+    S.jobs = await api('jobs').catch((e) => { toast(e.message); return S.jobs || { connected: false, jobs: [] }; });
+    render();
+  }
+
+  async function decideJob(status) {
+    const j = S.jobs.jobs.find((x) => x.id === S.jobSel);
+    if (!j) return;
+    const body = { id: j.id, status };
+    if (status === 'approved') Object.assign(body, edit(j));
+    const { job } = await api('job-decide', { body });
+    Object.assign(j, job);
+    delete S.jobEdits[j.id];
+    toast(status === 'approved' ? 'Approved for the website.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
+    render();
+    loadFeed().catch(() => {});
   }
 
   // ── Google numbers (linked from "Where leads came from") ─────────────────
@@ -382,7 +472,7 @@
   function render() {
     renderTabs();
     if (S.feed) {
-      const views = { overview: renderOverview, leads: renderLeads, website: renderWebsite, posts: renderPosts, numbers: renderNumbers, alerts: renderAlerts };
+      const views = { overview: renderOverview, leads: renderLeads, website: renderWebsite, numbers: renderNumbers, alerts: renderAlerts };
       const main = $('main');
       const full = S.tab === 'leads' && wide();
       main.style.maxWidth = full ? 'none' : '';
@@ -405,6 +495,7 @@
     history.replaceState(null, '', tab === 'overview' ? '/hub/' : '/hub/?tab=' + tab);
     render();
     window.scrollTo(0, 0);
+    if (tab === 'website') await loadJobs();
     if (tab === 'numbers') { S.website = await api('website').catch((e) => { toast(e.message); return S.website; }); render(); }
     if (tab === 'alerts') {
       await checkThisPhone().catch(() => {});
@@ -423,6 +514,28 @@
     if (ch) { S.ch = ch.dataset.ch; S.status = 'all'; return render(); }
     const stt = e.target.closest('[data-status]');
     if (stt) { S.status = S.status === stt.dataset.status ? 'all' : stt.dataset.status; return render(); }
+    const jv = e.target.closest('[data-jview]');
+    if (jv) { S.jobView = jv.dataset.jview; S.jobSel = null; return render(); }
+    const jb = e.target.closest('[data-job]');
+    if (jb) {
+      S.jobSel = Number(jb.dataset.job);
+      if (S.tab !== 'website') { const j = S.jobs; await setTab('website'); if (!j) S.jobView = 'waiting'; return; }
+      render();
+      if (!wide()) document.querySelector('.qedit')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const cv = e.target.closest('[data-cover]');
+    if (cv && S.jobSel) { S.jobEdits[S.jobSel] = { ...(S.jobEdits[S.jobSel] || {}), cover_index: Number(cv.dataset.cover) }; return render(); }
+    const ja = e.target.closest('[data-jact]');
+    if (ja) {
+      const k = ja.dataset.jact;
+      if (k === 'close-preview') return $('jobPreview').close();
+      const j = S.jobs && S.jobs.jobs.find((x) => x.id === S.jobSel);
+      if (k === 'preview') return j && previewJob(j);
+      ja.disabled = true;
+      try { await decideJob(k); } catch (err) { ja.disabled = false; toast(err.message); }
+      return;
+    }
     const chip = e.target.closest('[data-chip]');
     if (chip) {
       const k = chip.dataset.chip;
@@ -457,10 +570,15 @@
 
   document.addEventListener('input', (e) => {
     if (e.target.id === 'q') { S.q = e.target.value; render(); }
+    if ((e.target.id === 'jobTitle' || e.target.id === 'jobWrite') && S.jobSel) {
+      S.jobEdits[S.jobSel] = { ...(S.jobEdits[S.jobSel] || {}), [e.target.id === 'jobTitle' ? 'title' : 'write_up']: e.target.value };
+    }
     if (e.target.id === 'replyText') { e.target.style.height = 'auto'; e.target.style.height = Math.min(140, e.target.scrollHeight) + 'px'; }
   });
 
   document.addEventListener('change', async (e) => {
+    const jf = e.target.closest('select[data-jf]');
+    if (jf) { S.jobF[jf.dataset.jf] = jf.value; return render(); }
     const box = e.target.closest('input[data-src]');
     if (!box) return;
     const src = S.prefs.sources.find((s) => s.key === box.dataset.src);
@@ -505,7 +623,7 @@
   setInterval(async () => {
     if (document.hidden) return;
     const id = document.activeElement && document.activeElement.id;
-    if (id === 'replyText' || id === 'q') return;
+    if (id === 'replyText' || id === 'q' || id === 'jobTitle' || id === 'jobWrite') return;
     await loadFeed().catch(() => {});
     if (S.open && !S.sending) await refreshThread();
   }, 60_000);
