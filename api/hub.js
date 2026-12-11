@@ -101,7 +101,7 @@ function lastNight() {
 async function feed(req, res, user) {
   const count = (q) => q.then((r) => r.count || 0);
   const convCount = () => db().from('hub_conversations').select('id', { count: 'exact', head: true });
-  const [convs, newThisWeek, lastWeek, waiting, sinceNight, calls, conv30, site30, newReviews, reviewSummary] = await Promise.all([
+  const [convs, newThisWeek, lastWeek, waiting, sinceNight, calls, conv30, site30, newReviews, reviewSummary, gaSummary] = await Promise.all([
     db().from('hub_conversations').select(CONV_FIELDS).order('last_message_at', { ascending: false }).limit(150).then((r) => r.data || []),
     count(convCount().gte('created_at', daysAgo(7).toISOString())),
     count(convCount().gte('created_at', daysAgo(14).toISOString()).lt('created_at', daysAgo(7).toISOString())),
@@ -112,6 +112,7 @@ async function feed(req, res, user) {
     count(db().from('leads').select('id', { count: 'exact', head: true }).gte('created_at', daysAgo(30).toISOString())),
     count(db().from('gbp_reviews').select('review_id', { count: 'exact', head: true }).gte('created_at', daysAgo(7).toISOString())),
     getState('gbp_review_summary').catch(() => null),
+    getState('ga_summary').catch(() => null),
   ]);
   const queue = await websiteQueue();
 
@@ -122,6 +123,8 @@ async function feed(req, res, user) {
   const byChannel = (ch) => conv30.filter((c) => c.channel === ch).length;
   let reviews = null;
   try { reviews = reviewSummary ? JSON.parse(reviewSummary) : null; } catch { reviews = null; }
+  let ga = null;
+  try { ga = gaSummary ? JSON.parse(gaSummary) : null; } catch { ga = null; }
 
   return res.status(200).json({
     me: { name: user.name },
@@ -129,7 +132,7 @@ async function feed(req, res, user) {
       newThisWeek, lastWeek, waiting, sinceNight,
       googleCalls7: days.length ? sumCalls((c) => last7.has(c.day)) : null,
       reviews: reviews ? { ...reviews, newThisWeek: newReviews } : null,
-      websiteVisitors: null, // Google Analytics isn't connected yet
+      websiteVisitors: ga ? { n: ga.visitors7, prev: ga.visitorsPrev7, topPage: ga.topPage } : null, // null until GA is set up
       websiteQueue: queue,   // null until the hub_web_jobs table exists
       sources30: [
         { name: 'Google calls', n: days.length ? sumCalls((c) => c.day >= isoDay(daysAgo(30))) : null },

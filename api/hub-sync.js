@@ -6,7 +6,8 @@
 //     first run only saves, so nobody gets 600 alerts.
 //  3. Once a day: Google Business Profile daily numbers (calls, website clicks,
 //     directions, views) and last months' search terms.
-//  4. Clears customer name / phone / email from website leads past their date
+//  4. Google Analytics: website visitors, last 7 days, and the top page.
+//  5. Clears customer name / phone / email from website leads past their date
 //     (7 days for photo/video, as /diagnose promises; 30 for quote and chat).
 //
 // Auth: Vercel cron's "Authorization: Bearer ${CRON_SECRET}", or a signed-in
@@ -14,6 +15,7 @@
 
 import { alert, currentUser, db, getState, setState, socialmob, storeSocialMobItem } from './_hub.js';
 import { getDailySeries, getReviewsPage, getSearchKeywords } from './_gbp.js';
+import { gaReady, getWebsiteSummary } from './_ga.js';
 
 const ACCOUNT_ID = process.env.GBP_ACCOUNT_ID || '112884074543921232687';
 const STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
@@ -107,6 +109,13 @@ async function dailyGoogle() {
   return `${rows.length} values`;
 }
 
+async function analytics() {
+  if (!gaReady()) return 'not set up';
+  const sum = await getWebsiteSummary();
+  await setState('ga_summary', JSON.stringify(sum));
+  return `${sum.visitors7} visitors`;
+}
+
 async function cleanup() {
   const now = new Date().toISOString();
   const { data: wiped = [] } = await db()
@@ -130,7 +139,7 @@ export default async function handler(req, res) {
   if (!cronOk && !(await currentUser(req).catch(() => null))) return res.status(401).json({ error: 'Unauthorized' });
 
   const out = {};
-  for (const [name, fn] of Object.entries({ socialmob: socialmobCatchUp, reviews, google: dailyGoogle, cleanup })) {
+  for (const [name, fn] of Object.entries({ socialmob: socialmobCatchUp, reviews, google: dailyGoogle, analytics, cleanup })) {
     try {
       out[name] = await fn();
     } catch (err) {

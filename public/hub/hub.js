@@ -113,7 +113,7 @@
       <section class="stats">
         <div class="stat"><div class="l">New leads this week</div><div class="n">${st.newThisWeek}</div>${diffLine}</div>
         <div class="stat"><div class="l">Calls from Google</div><div class="n">${num(st.googleCalls7)}</div><div class="s">${st.googleCalls7 == null ? 'Shows after the first nightly update' : 'Business Profile, last 7 days'}</div></div>
-        <div class="stat wide"><div class="l">Website visitors</div><div class="n">${num(st.websiteVisitors)}</div><div class="s">${st.websiteVisitors == null ? 'Google Analytics not connected yet' : ''}</div></div>
+        <div class="stat wide"><div class="l">Website visitors</div><div class="n">${num(st.websiteVisitors && st.websiteVisitors.n)}</div><div class="s">${st.websiteVisitors == null ? 'Google Analytics not connected yet' : st.websiteVisitors.topPage ? 'Top page: ' + esc(st.websiteVisitors.topPage) : 'Last 7 days'}</div></div>
         <div class="stat wide"><div class="l">Google reviews</div><div class="n">${num(rv && rv.count)}</div><div class="s">${rv ? `${rv.rating ? rv.rating.toFixed(1) + ' average' : ''}${rv.newThisWeek ? ' · ' + rv.newThisWeek + ' new' : ''}` : 'Shows after the first nightly update'}</div></div>
       </section>
       <section class="cols">
