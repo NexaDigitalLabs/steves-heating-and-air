@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in · Steve's Leads</title>
+<link rel="manifest" href="/hub/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/hub/apple-touch-icon.png">
+<meta name="theme-color" content="#0F172A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steve's Leads">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:#F4F5F7;font-family:Inter,system-ui,sans-serif;color:#111827}
+  header{background:#0F172A;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+  .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+  main{max-width:420px;margin:0 auto;padding:32px 20px}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:26px;margin:0 0 8px}
+  p{font-size:16px;line-height:1.5;color:#374151;margin:0 0 20px}
+  label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  input{width:100%;font:inherit;font-size:17px;border:1px solid #D1D5DB;border-radius:12px;padding:14px 16px;background:#fff}
+  input:focus{outline:3px solid #FCA5A5;border-color:#B91C1C}
+  button{width:100%;margin-top:14px;font:inherit;font-size:16px;font-weight:600;background:#B91C1C;color:#fff;border:0;border-radius:12px;padding:15px;min-height:52px;cursor:pointer}
+  button:disabled{opacity:.6}
+  .note{margin-top:16px;font-size:14px;color:#4B5563}
+  .err{color:#B91C1C;font-weight:600}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="brand">Steve's AC &amp; Heating</div></header>
+<main>
+  <section id="ask">
+    <h1>Sign in</h1>
+    <p>Type your email and we'll send you a sign-in link. No password needed.</p>
+    <form id="askForm">
+      <label for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <button type="submit">Email me a sign-in link</button>
+    </form>
+  </section>
+
+  <section id="sent" hidden>
+    <h1>Check your email</h1>
+    <p>If that email has access, a sign-in link is on its way. It works once, for 20 minutes.</p>
+    <p class="note">Not there in a minute? Check spam, or <a href="/hub/login/">try again</a>.</p>
+  </section>
+
+  <section id="confirm" hidden>
+    <h1>Welcome back</h1>
+    <p>Tap the button to finish signing in on this device.</p>
+    <button id="go" type="button">Sign in</button>
+    <p class="note err" id="err" hidden></p>
+  </section>
+</main>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get('t');
+  const post = (a, body) => fetch('/api/hub?a=' + a, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin'
+  });
+
+  if (token) {
+    $('ask').hidden = true;
+    $('confirm').hidden = false;
+    $('go').addEventListener('click', async () => {
+      $('go').disabled = true;
+      const r = await post('login', { t: token }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (r && r.ok) { location.replace('/hub/'); return; }
+      $('err').textContent = j.error || 'Something went wrong. Try again.';
+      $('err').hidden = false;
+      $('go').hidden = true;
+      const again = document.createElement('a');
+      again.href = '/hub/login/'; again.textContent = 'Get a new link';
+      $('err').after(again);
+    });
+    return;
+  }
+
+  $('askForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    await post('login-request', { email: $('email').value }).catch(() => null);
+    $('ask').hidden = true;
+    $('sent').hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

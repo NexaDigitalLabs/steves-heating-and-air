@@ -3,22 +3,28 @@
 
 User-agent: *
 Allow: /
+Disallow: /hub/
 
 # AI / LLM crawlers — explicitly allowed (good for AEO)
 User-agent: GPTBot
 Allow: /
+Disallow: /hub/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /hub/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /hub/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /hub/
 
 User-agent: CCBot
 Allow: /
+Disallow: /hub/
 
 # Sitemap
 Sitemap: https://steves-heating-and-air.vercel.app/sitemap.xml

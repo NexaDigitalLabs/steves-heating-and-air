@@ -136,3 +136,30 @@ export async function getSearchKeywords(year, month) {
     count: k.insightsValue?.value != null ? Number(k.insightsValue.value) : `under ${k.insightsValue?.threshold}`,
   }));
 }
+
+// One value per day per metric over the last `days` days, for saving
+// (api/hub-sync.js). Google's data lags ~3 days; recent days may still change.
+export async function getDailySeries(days = 40) {
+  const end = new Date(Date.now() - 86400_000);
+  const start = new Date(end.getTime() - (days - 1) * 86400_000);
+  const qs = new URLSearchParams({
+    ...dateParts('dailyRange.start_date', start),
+    ...dateParts('dailyRange.end_date', end),
+  });
+  for (const m of DAILY_METRICS) qs.append('dailyMetrics', m);
+  const data = await gget(
+    `https://businessprofileperformance.googleapis.com/v1/locations/${LOCATION_ID}:fetchMultiDailyMetricsTimeSeries?${qs}`
+  );
+  const rows = [];
+  for (const series of data.multiDailyMetricTimeSeries || []) {
+    for (const s of series.dailyMetricTimeSeries || []) {
+      for (const v of s.timeSeries?.datedValues || []) {
+        const d = v.date;
+        if (!d?.year) continue;
+        const day = `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+        rows.push({ day, metric: s.dailyMetric, value: Number(v.value || 0) });
+      }
+    }
+  }
+  return rows;
+}

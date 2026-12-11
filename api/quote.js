@@ -7,6 +7,7 @@
 
 import { Resend } from 'resend';
 import { recordLead, pageFromReferer } from './_leads.js';
+import { recordHubLead } from './_hub.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || "Steve's HVAC Leads <leads@nexadigitallabs.ai>";
@@ -172,6 +173,14 @@ export default async function handler(req, res) {
     source: 'quote', page: pageFromReferer(req), zip: data.zip,
     service: SERVICE_LABELS[data.service] || data.service, urgency: data.urgency,
     details: { property_type: data.property_type }
+  });
+
+  // Steve's dashboard (/hub/): the lead card + alerts. Never throws.
+  const serviceName = SERVICE_LABELS[data.service] || data.service;
+  await recordHubLead({
+    channel: 'quote', name: data.name, phone: data.phone, email: data.email, place: data.zip,
+    summary: data.message ? `${serviceName}: ${data.message}` : serviceName,
+    details: { urgency: URGENCY_LABELS[data.urgency] || data.urgency, property: data.property_type, best_time: BEST_TIME_LABELS[data.best_time] || data.best_time }
   });
 
   return res.status(200).json({ ok: true });
