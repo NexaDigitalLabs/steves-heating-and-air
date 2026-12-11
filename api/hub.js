@@ -306,7 +306,8 @@ const ROUTES = {
 };
 
 // ── Our Work page queue (Website tab) ──────────────────────────────────────
-const JOB_FIELDS = 'id, service, city, title, social_caption, write_up, photos, video_url, cover_index, taken_at, status, decided_by, decided_at, created_at';
+const JOB_FIELDS = 'id, slug, service, city, title, social_caption, write_up, photos, video_url, cover_index, taken_at, status, decided_by, decided_at, published_at, created_at';
+const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '') || 'job';
 const tableMissing = (error) => error && /does not exist|schema cache/i.test(error.message || '');
 
 // For the Overview box: how many are waiting, plus a few covers.
@@ -345,6 +346,12 @@ async function jobDecide(req, res, user) {
   if (typeof req.body.write_up === 'string') patch.write_up = req.body.write_up.trim().slice(0, 3000);
   if (Number.isInteger(req.body.cover_index) && req.body.cover_index >= 0 && req.body.cover_index < 50) patch.cover_index = req.body.cover_index;
   if (status === 'approved' && !String(patch.title ?? 'x').trim()) return res.status(400).json({ error: 'Give it a page title first.' });
+  if (status === 'approved') {
+    // Its web address is fixed the first time it's approved, so links never break.
+    const { data: cur } = await db().from('hub_web_jobs').select('slug, title, published_at').eq('id', id).maybeSingle();
+    if (cur && !cur.slug) patch.slug = `${slugify(patch.title ?? cur.title)}-${id}`;
+    if (cur && !cur.published_at) patch.published_at = patch.updated_at;
+  }
   const { data, error } = await db().from('hub_web_jobs').update(patch).eq('id', id).select(JOB_FIELDS).maybeSingle();
   if (error) throw error;
   if (!data) return res.status(404).json({ error: 'That job is gone.' });

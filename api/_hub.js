@@ -80,6 +80,12 @@ export function withTimeout(promise, ms, label) {
 }
 
 // Where links in emails point. HUB_ORIGIN wins; otherwise this deployment.
+// The public site's address, for canonical links and sitemaps. Set SITE_ORIGIN
+// to https://stevesairconditioningandheating.com on domain switch day.
+export function siteOrigin() {
+  return (process.env.SITE_ORIGIN || 'https://steves-heating-and-air.vercel.app').replace(/\/$/, '');
+}
+
 export function hubOrigin() {
   if (process.env.HUB_ORIGIN) return process.env.HUB_ORIGIN.replace(/\/$/, '');
   if (process.env.VERCEL_ENV === 'production') return 'https://steves-heating-and-air.vercel.app';

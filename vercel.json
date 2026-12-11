@@ -20,6 +20,11 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ],
+  "rewrites": [
+    { "source": "/our-work/:slug", "destination": "/api/work?slug=:slug" },
+    { "source": "/our-work/:slug/", "destination": "/api/work?slug=:slug" },
+    { "source": "/sitemap-work.xml", "destination": "/api/work?sitemap=1" }
+  ],
   "redirects": [
     {
       "source": "/review",

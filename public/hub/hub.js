@@ -333,7 +333,7 @@
     const decided = j.decided_by ? `<span class="muted">${j.status === 'approved' ? 'Approved' : 'Skipped'} by ${esc(j.decided_by)} · ${esc(day(j.decided_at))}</span>` : '';
     const buttons = j.status === 'waiting'
       ? `<button type="button" class="qbtn red" data-jact="approved">Approve for website</button><button type="button" class="qbtn" data-jact="preview">Preview page</button><button type="button" class="qbtn plain" data-jact="skipped">Skip this job</button>`
-      : `<button type="button" class="qbtn" data-jact="preview">Preview page</button>${decided}<button type="button" class="qbtn plain" data-jact="waiting">${j.status === 'approved' ? 'Take it off the website' : 'Move back to waiting'}</button>`;
+      : `${j.status === 'approved' && j.slug ? `<a class="qbtn" href="/our-work/${esc(j.slug)}/" target="_blank" rel="noopener" style="text-decoration:none">View on the website</a>` : `<button type="button" class="qbtn" data-jact="preview">Preview page</button>`}${j.status === 'approved' ? '<button type="button" class="qbtn red" data-jact="approved">Save changes</button>' : ''}${decided}<button type="button" class="qbtn plain" data-jact="waiting">${j.status === 'approved' ? 'Take it off the website' : 'Move back to waiting'}</button>`;
     return `<div class="qedit">
       <div class="qpics">${pics}</div>
       <label class="fl">Page title<input id="jobTitle" value="${esc(e.title)}" maxlength="120"></label>
@@ -367,10 +367,11 @@
     if (!j) return;
     const body = { id: j.id, status };
     if (status === 'approved') Object.assign(body, edit(j));
+    const was = j.status;
     const { job } = await api('job-decide', { body });
     Object.assign(j, job);
     delete S.jobEdits[j.id];
-    toast(status === 'approved' ? 'Approved for the website.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
+    toast(status === 'approved' && was === 'approved' ? 'Saved. The website shows it within about a minute.' : status === 'approved' ? 'Approved. It will be on the Our Work page within about a minute.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
     render();
     loadFeed().catch(() => {});
   }

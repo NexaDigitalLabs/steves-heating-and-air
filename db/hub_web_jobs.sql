@@ -14,6 +14,8 @@ create table if not exists public.hub_web_jobs (
   photos         jsonb not null default '[]', -- ["https://...", ...]
   video_url      text,
   cover_index    int  not null default 0,
+  slug           text unique,                 -- web address, set when first approved: /our-work/<slug>/
+  published_at   timestamptz,                 -- first approval
   taken_at       timestamptz,
   status         text not null default 'waiting' check (status in ('waiting', 'approved', 'skipped')),
   decided_by     text,
@@ -21,6 +23,10 @@ create table if not exists public.hub_web_jobs (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
+
+-- If you ran an earlier copy of this file, this adds the two newer columns.
+alter table public.hub_web_jobs add column if not exists slug text unique;
+alter table public.hub_web_jobs add column if not exists published_at timestamptz;
 
 create index if not exists hub_web_jobs_status_idx on public.hub_web_jobs (status, taken_at desc);
 
