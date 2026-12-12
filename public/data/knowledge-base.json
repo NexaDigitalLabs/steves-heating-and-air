@@ -243,11 +243,11 @@
       "id": "com-hvac",
       "name": "Commercial HVAC",
       "summary": "Rooftop units, package systems, and split systems for offices, retail, restaurants, and light industrial",
-      "details": "We service commercial HVAC across SW Riverside County and the broader Inland Empire — rooftop package units (RTUs), split systems for office suites, makeup air for restaurants, and full equipment changeouts. Service contracts available with priority response and quarterly PMs. We work with property managers, retail tenants, restaurant owners, and small industrial. Crane-set RTU replacements coordinated in-house.",
+      "details": "We service commercial HVAC across SW Riverside County and the broader Inland Empire — rooftop package units (RTUs), split systems for office suites, makeup air for restaurants, and full equipment changeouts. Service contracts available with quarterly PMs. We work with property managers, retail tenants, restaurant owners, and small industrial. Crane-set RTU replacements coordinated in-house.",
       "features": [
         "Rooftop package unit (RTU) service and replacement",
         "Office, retail, restaurant, light industrial",
-        "Service contracts with priority response",
+        "Service contracts with quarterly PMs",
         "Quarterly preventive maintenance programs",
         "Crane-set RTU changeouts coordinated in-house",
         "Carrier, Trane, Lennox, York commercial lines",
@@ -391,7 +391,7 @@
     },
     {
       "q": "Do you service commercial HVAC?",
-      "a": "Yes — rooftop package units (RTUs), split systems for office suites and retail, restaurant makeup-air, and light industrial. We offer service contracts with priority response and quarterly PMs for property managers and business owners. After-hours service available for retail and restaurant operations."
+      "a": "Yes — rooftop package units (RTUs), split systems for office suites and retail, restaurant makeup-air, and light industrial. We offer service contracts with quarterly PMs for property managers and business owners. After-hours service available for retail and restaurant operations."
     },
     {
       "q": "How fast can you get to me?",
