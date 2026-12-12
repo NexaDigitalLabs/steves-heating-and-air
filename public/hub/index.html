@@ -259,9 +259,14 @@
     .stat{padding:12px}
     .stat .l{font-size:12px}
     .stat .n{font-size:24px;margin-top:0}
-    .stat .s,.stat.wide{display:none}
+    .stat .s{display:none}
+    .stat.rv .s{display:block;font-size:12px;margin-top:2px}
     .cols{flex-direction:column;align-items:stretch;gap:14px}
-    .side{display:none}
+    .side{order:-1;gap:14px;flex:none}
+    .side .qcard{display:none}
+    .card{padding:14px 16px;gap:10px}
+    .card h2{font-size:16px}
+    .srcs{grid-template-columns:96px 1fr 32px}
     .leadsbox{background:none;border:0;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:14px}
     .boxhead{padding:4px 0 0;border:0}
     .boxhead h2{font-size:16px}

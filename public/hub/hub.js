@@ -131,7 +131,7 @@
         <div class="stat"><div class="l">New leads this week</div><div class="n">${st.newThisWeek}</div>${diffLine}</div>
         <div class="stat"><div class="l">Calls from Google</div><div class="n">${num(st.googleCalls7)}</div><div class="s">${st.googleCalls7 == null ? 'Shows after the first nightly update' : 'Business Profile, last 7 days'}</div></div>
         <div class="stat wide"><div class="l">Website visitors</div><div class="n">${num(st.websiteVisitors && st.websiteVisitors.n)}</div><div class="s">${st.websiteVisitors == null ? 'Google Analytics not connected yet' : st.websiteVisitors.topPage ? 'Top page: ' + esc(st.websiteVisitors.topPage) : 'Last 7 days'}</div></div>
-        <div class="stat wide"><div class="l">Google reviews</div><div class="n">${num(rv && rv.count)}</div><div class="s">${rv ? `${rv.rating ? rv.rating.toFixed(1) + ' average' : ''}${rv.newThisWeek ? ' · ' + rv.newThisWeek + ' new' : ''}` : 'Shows after the first nightly update'}</div></div>
+        <div class="stat wide rv"><div class="l">Google reviews</div><div class="n">${num(rv && rv.count)}</div><div class="s">${rv ? `${rv.rating ? rv.rating.toFixed(1) + ' average' : ''}${rv.newThisWeek ? ' · ' + rv.newThisWeek + ' new' : ''}` : 'Shows after the first nightly update'}</div></div>
       </section>
       <section class="cols">
         <div class="leadsbox">
@@ -139,12 +139,12 @@
           ${list.length ? list.map(leadRow).join('') : '<div class="empty">No leads yet. Facebook and Instagram messages and website leads show up here.<br><button type="button" class="link sampleon" data-act="sample-on">Show sample data to see how it works</button></div>'}
         </div>
         <div class="side">
-          <div class="card">
+          <div class="card srccard">
             <h2>Where leads came from · 30 days</h2>
             <div class="srcs">${st.sources30.map((s) => `<span>${esc(s.name)}</span><i style="width:${s.n ? Math.max(4, Math.round((s.n / srcMax) * 100)) : 0}%"></i><b>${num(s.n)}</b>`).join('')}</div>
             <button class="link" type="button" data-tab="numbers" style="align-self:flex-start;background:none;border:0;color:#B91C1C;font-weight:600;text-decoration:underline;padding:4px 0;cursor:pointer;font-size:14px">More Google numbers</button>
           </div>
-          <div class="card">
+          <div class="card qcard">
             <div style="display:flex;align-items:center"><h2>Waiting for the website</h2>${st.websiteQueue && st.websiteQueue.count ? `<span class="countdot">${st.websiteQueue.count}</span>` : ''}</div>
             ${st.websiteQueue && st.websiteQueue.items.length
               ? `<div class="qthumbs">${st.websiteQueue.items.map((j) => `<button type="button" class="qthumb" data-job="${j.id}"${j.photo ? ` style="background-image:url('${esc(j.photo)}')"` : ''}><span>${esc(j.label)}</span></button>`).join('')}</div>`
