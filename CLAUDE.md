@@ -94,7 +94,7 @@ Removed on 2026-12-04 (duplicate AI posts from the old n8n pipeline). `vercel.js
 
 - License: CSLB #1031139 (C-20). Shown in every footer, the homepage trust row and the homepage `HVACBusiness` schema.
 - Experience: say "23 years of HVAC experience" (23 years in the trade). Don't claim the business has served a given city for that long, or a founding year, until Steve confirms one.
-- Never promise same-day service or a response time; emergency service is "with exceptions". Free estimates are for new equipment only. Hours: Mon–Fri 8–6, Sat 8–3, Sun closed. Not offered: refrigeration, water heaters, energy audits.
+- Never promise a response time or fastest-response areas. "Same-day emergency service available (with exceptions)" is OK (Steve, 2026-12-12) as long as "with exceptions" stays; the chatbot still never promises a same-day visit. No "priority response" on service contracts. Free estimates are for new equipment only. Hours: Mon–Fri 8–6, Sat 8–3, Sun closed. Not offered: refrigeration, water heaters, energy audits.
 - Schema: one `HVACBusiness` entity (`/#business`) on the homepage. Other pages use `Service` blocks whose `provider` is `{"@id": ".../#business"}`; don't add per-page business entities or ratings.
 
 ### Serverless functions (`api/`)
