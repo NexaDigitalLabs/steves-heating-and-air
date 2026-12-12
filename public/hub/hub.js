@@ -20,7 +20,24 @@
   const TABS = [['overview', 'Overview'], ['leads', 'Leads'], ['website', 'Website']];
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
 
+  // Sample data mode (public/hub/sample.js): ?sample=1 turns it on, ?sample=0 off.
+  const SAMPLE_KEY = 'hubSample';
+  try {
+    const sp = new URLSearchParams(location.search).get('sample');
+    if (sp === '1') localStorage.setItem(SAMPLE_KEY, '1');
+    if (sp === '0') localStorage.removeItem(SAMPLE_KEY);
+  } catch (e) { /* private mode */ }
+  const SAMPLE = (() => { try { return localStorage.getItem(SAMPLE_KEY) === '1' && !!window.HubSample; } catch (e) { return false; } })();
+  function setSample(on) {
+    try { if (on) localStorage.setItem(SAMPLE_KEY, '1'); else localStorage.removeItem(SAMPLE_KEY); } catch (e) { /* ignore */ }
+    location.replace('/hub/');
+  }
+
   async function api(a, opts = {}) {
+    if (SAMPLE) {
+      const r = await window.HubSample.handle(a, opts);
+      if (r !== undefined) return r;
+    }
     const q = opts.query ? '&' + new URLSearchParams(opts.query) : '';
     const r = await fetch('/api/hub?a=' + a + q, {
       method: opts.body ? 'POST' : 'GET',
@@ -119,7 +136,7 @@
       <section class="cols">
         <div class="leadsbox">
           <div class="boxhead"><h2><span class="long">New leads, all channels</span><span class="short">New leads</span></h2><button class="link" type="button" data-tab="leads">Open inbox</button></div>
-          ${list.length ? list.map(leadRow).join('') : '<div class="empty">No leads yet. Facebook and Instagram messages and website leads show up here.</div>'}
+          ${list.length ? list.map(leadRow).join('') : '<div class="empty">No leads yet. Facebook and Instagram messages and website leads show up here.<br><button type="button" class="link sampleon" data-act="sample-on">Show sample data to see how it works</button></div>'}
         </div>
         <div class="side">
           <div class="card">
@@ -378,7 +395,8 @@
     const { job } = await api('job-decide', { body });
     Object.assign(j, job);
     delete S.jobEdits[j.id];
-    toast(status === 'approved' && was === 'approved' ? 'Saved. The website shows it within about a minute.' : status === 'approved' ? 'Approved. It will be on the Our Work page within about a minute.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
+    if (SAMPLE) toast(status === 'approved' ? 'Sample mode: approved here only. Nothing goes on the real website.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
+    else toast(status === 'approved' && was === 'approved' ? 'Saved. The website shows it within about a minute.' : status === 'approved' ? 'Approved. It will be on the Our Work page within about a minute.' : status === 'skipped' ? 'Skipped.' : 'Moved back to waiting.');
     render();
     loadFeed().catch(() => {});
   }
@@ -450,6 +468,8 @@
           <p class="muted" style="margin:0">Already get alerts for something somewhere else, like Housecall Pro? Switch it off here so you're not pinged twice. These switches are just for you, ${esc(S.feed ? S.feed.me.name : '')}. Emails go to ${esc(p.email)}.</p>
           <div>${rows}</div></div>
       </section>
+      <div class="card"><h2>Sample data</h2><p class="muted" style="margin:0">Fills the dashboard with made-up leads and jobs so you can try it out: open leads, reply, mark them called, approve jobs. Nothing is sent, saved or put on the website.</p>
+        <div class="btnrow">${SAMPLE ? '<button class="ghost" style="flex:none" type="button" data-act="sample-off">Turn off sample data</button>' : '<button class="red" type="button" data-act="sample-on">Show sample data</button>'}</div></div>
       <div class="btnrow"><button class="ghost" style="flex:none" type="button" data-act="logout">Sign out</button></div>`;
   }
   function b64ToBytes(b64) {
@@ -477,6 +497,17 @@
     render();
   }
 
+  // ── sample data mode ──────────────────────────────────────────────────────
+  function sampleBar() {
+    return `<div class="samplebar" role="note"><div><b>Sample data</b> · Nothing here is real. Replies aren't sent, nothing goes on the website, and no one gets an alert.</div>
+      <div class="sbtns"><button type="button" data-act="sample-arrive">Show a new lead coming in</button><button type="button" class="off" data-act="sample-off">Turn off sample data</button></div></div>`;
+  }
+  async function sampleArrive() {
+    const c = window.HubSample.arrive();
+    await loadFeed();
+    toast(`New lead from ${label(c)}: ${who(c)}${c.place ? ', ' + c.place : ''}`);
+  }
+
   // ── render + load ─────────────────────────────────────────────────────────
   function render() {
     renderTabs();
@@ -488,7 +519,7 @@
       main.style.padding = full ? '0' : '';
       const hadFocus = document.activeElement && document.activeElement.id === 'q';
       const caret = hadFocus ? document.activeElement.selectionStart : null;
-      main.innerHTML = views[S.tab]();
+      main.innerHTML = (SAMPLE ? sampleBar() : '') + views[S.tab]();
       if (hadFocus && $('q')) { $('q').focus(); try { $('q').setSelectionRange(caret, caret); } catch (e) { /* ignore */ } }
       const th = S.tab === 'leads' && wide() && $('thread');
       if (th) th.scrollTop = th.scrollHeight;
@@ -560,6 +591,9 @@
     const act = a.dataset.act;
     try {
       if (act === 'close') return closeFromUi();
+      if (act === 'sample-on') return setSample(true);
+      if (act === 'sample-off') return setSample(false);
+      if (act === 'sample-arrive') return sampleArrive();
       if (act === 'mark' && S.thread) {
         const c = S.thread.conversation;
         await api('mark', { body: { id: c.id, done: c.status !== 'done' } });
@@ -643,7 +677,13 @@
 
   // ── start ─────────────────────────────────────────────────────────────────
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/hub/sw.js', { scope: '/hub/' }).catch(() => {});
-  loadFeed()
+  window.HubSample && (window.HubSample.toast = toast);
+  (SAMPLE ? fetch('/api/hub?a=me', { credentials: 'same-origin' }).then(async (r) => {
+    if (r.status === 401) { location.replace('/hub/login/'); throw new Error('signed out'); }
+    const j = await r.json().catch(() => ({}));
+    window.HubSample.setName(j.name);
+  }) : Promise.resolve())
+    .then(loadFeed)
     .then(async () => {
       if (S.tab !== 'overview') await setTab(S.tab);
       const c = Number(qs.get('c'));
