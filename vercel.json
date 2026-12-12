@@ -27,6 +27,16 @@
   ],
   "redirects": [
     {
+      "source": "/dashboard",
+      "destination": "/hub/",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "/hub/",
+      "permanent": false
+    },
+    {
       "source": "/review",
       "destination": "https://search.google.com/local/writereview?placeid=ChIJBx39ybWM3KgRjI2qtZ46zjo",
       "permanent": false
