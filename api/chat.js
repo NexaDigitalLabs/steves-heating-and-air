@@ -11,6 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import { Resend } from 'resend';
 import { recordLead, pageFromReferer } from './_leads.js';
+import { recordHubLead } from './_hub.js';
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || "Steve's HVAC Leads <leads@nexadigitallabs.ai>";
@@ -519,7 +520,9 @@ export default async function handler(req, res) {
       const transcript = [...cleanMessages, { role: 'assistant', content: cleanReply }];
       await Promise.all([
         emailLead(lead, transcript, page, timeCtx.isOpen),
-        recordLead({ source: 'chat', page, service: lead.topic || null })
+        recordLead({ source: 'chat', page, service: lead.topic || null }),
+        // Steve's dashboard (/hub/): the lead card + alerts. Never throws.
+        recordHubLead({ channel: 'chat', name: lead.name, phone: lead.phone, summary: lead.topic || 'Asked in the website chat', details: { page } })
       ]);
     }
 

@@ -12,6 +12,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { VIDEO_KEY_RE, R2_PREFIX, r2Configured, presignDownload, deleteObject } from './_r2.js';
 import { recordLead, pageFromReferer } from './_leads.js';
+import { recordHubLead } from './_hub.js';
 
 // ── Config / env ────────────────────────────────────────────────────────────
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
@@ -498,6 +499,15 @@ export default async function handler(req, res) {
       brand: lbl && lbl.readable !== false ? (lbl.brand || null) : null,
       status: ai.status
     }
+  });
+
+  // Steve's dashboard (/hub/): the lead card + alerts. Never throws. Name, phone
+  // and description are cleared from the hub after 7 days, as this page promises.
+  await recordHubLead({
+    channel: 'photo_video', name: customerName, phone: customerPhone, email: customerEmail, place: zip,
+    summary: [description, ai.unit_identification ? `(${ai.unit_identification})` : null].filter(Boolean).join(' ')
+      || (mediaType === 'video' ? 'Sent a video' : 'Sent photos'),
+    details: { media: mediaType, priority: ai.estimated_priority || null, submission: dbId || null }
   });
 
   return res.status(200).json({

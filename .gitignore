@@ -1,2 +1,5 @@
 *.bak
 sprint*.py
+node_modules/
+
+.vercel

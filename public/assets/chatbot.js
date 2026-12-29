@@ -49,6 +49,23 @@
     opened: false
   };
 
+  // Which page the visitor is on, from <meta name="page-context" content="type:slug|Name">.
+  // /api/chat re-checks every part (type whitelist, slug pattern, length caps).
+  function cbPageContext() {
+    var m = document.querySelector('meta[name="page-context"]');
+    var raw = m && m.getAttribute('content');
+    if (!raw) return null;
+    var bar = raw.indexOf('|');
+    var head = bar === -1 ? raw : raw.slice(0, bar);
+    var colon = head.indexOf(':');
+    if (colon < 1) return null;
+    return {
+      type: head.slice(0, colon).trim(),
+      slug: head.slice(colon + 1).trim(),
+      name: bar === -1 ? '' : raw.slice(bar + 1).trim()
+    };
+  }
+
   function cbToggle() {
     var launcher = document.getElementById('chatbot-launcher');
     var win = document.getElementById('chatbot-window');
@@ -150,7 +167,7 @@
       var res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: cbState.history })
+        body: JSON.stringify({ messages: cbState.history, pageContext: cbPageContext() })
       });
       cbHideTyping();
       if (!res.ok) {
